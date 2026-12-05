@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { completeFreeOrder } from "@/lib/payments/verify-paystack";
 
 const schema=z.object({
  eventSlug:z.string().min(1).max(100),
@@ -11,8 +12,7 @@ const schema=z.object({
  items:z.array(z.object({ticketTypeId:z.string().uuid(),quantity:z.number().int().min(1).max(10)})).min(1).max(12),
 });
 export async function POST(request:Request){
- const secret=process.env.PAYSTACK_SECRET_KEY;
- if(!secret)return NextResponse.json({error:"Checkout is not configured yet."},{status:503});
+
  let input:unknown;try{input=await request.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
  const parsed=schema.safeParse(input);if(!parsed.success)return NextResponse.json({error:"Check your contact details and ticket selection."},{status:400});
  try{
@@ -23,7 +23,12 @@ export async function POST(request:Request){
    requested_items:parsed.data.items.map(item=>({ticket_type_id:item.ticketTypeId,quantity:item.quantity})),
   });
   if(error||!checkout)return NextResponse.json({error:error?.message||"Unable to reserve these tickets."},{status:409});
-  if(Number(checkout.amount)<=0)return NextResponse.json({error:"Free-ticket checkout is not enabled yet. Please contact the event organiser."},{status:409});
+  if(Number(checkout.amount)===0){
+   const completed=await completeFreeOrder(checkout.reference);
+   return NextResponse.json({free:true,orderId:completed.orderId});
+  }
+  const secret=process.env.PAYSTACK_SECRET_KEY;
+  if(!secret){const admin=createAdminClient();await admin.rpc("release_checkout_order",{target_reference:checkout.reference,reason_text:"paystack_not_configured"});return NextResponse.json({error:"Paid checkout is not configured yet."},{status:503});}
 
   const site=process.env.NEXT_PUBLIC_SITE_URL||new URL(request.url).origin;
   const response=await fetch("https://api.paystack.co/transaction/initialize",{
