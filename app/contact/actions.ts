@@ -9,7 +9,7 @@ export async function createSupportMessageAction(formData:FormData){
  if(!parsed.success)redirect("/contact?error=details");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  const admin=createAdminClient();
- const {error}=await admin.from("support_messages").insert({user_id:user?.id||null,name:parsed.data.name,email:parsed.data.email.toLowerCase(),subject:parsed.data.subject,message:parsed.data.message});
- if(error)redirect("/contact?error=send");
+ const {error}=await admin.rpc("submit_support_message",{target_user_id:user?.id||null,target_name:parsed.data.name,target_email:parsed.data.email,target_subject:parsed.data.subject,target_message:parsed.data.message});
+ if(error)redirect("/contact?error="+(error.message.includes("limit")?"rate":"send"));
  redirect("/contact?sent=1");
 }
