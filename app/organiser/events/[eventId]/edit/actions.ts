@@ -40,7 +40,7 @@ export async function updateEventDetailsAction(formData:FormData){
   title:parsed.data.title,summary:parsed.data.summary||null,description:parsed.data.description,
   category_id:parsed.data.categoryId||null,format:parsed.data.format,starts_at:startsAt,ends_at:endsAt,
   venue_name:parsed.data.venueName||null,address:parsed.data.address||null,city:parsed.data.city||null,
-  country:parsed.data.country,online_url:parsed.data.onlineUrl||null,ticket_design:parsed.data.ticketDesign,ticket_design_auto:parsed.data.ticketDesignAuto,status:"draft"
+  country:parsed.data.country,online_url:parsed.data.onlineUrl||null,ticket_design:parsed.data.ticketDesign,ticket_design_auto:parsed.data.ticketDesignAuto,status:"draft",moderation_note:null
  }).eq("id",eventId);
  if(error)redirect("/organiser/events/"+eventId+"/edit?error=save");
  redirect("/organiser/events/"+eventId+"?updated=1");
