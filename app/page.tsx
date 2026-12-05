@@ -17,17 +17,19 @@ type EventRow = {
 
 export default async function Page() {
   let events: EventRow[] = [];
+  let eventCount = 0;
   try {
     const supabase = await createClient();
     const { data } = await supabase
       .from("events")
-      .select("id,slug,title,starts_at,venue_name,city,banner_url,event_categories(name),ticket_types(unit_amount,currency,is_visible)")
+      .select("id,slug,title,starts_at,venue_name,city,banner_url,event_categories(name),ticket_types(unit_amount,currency,is_visible)", { count: "exact" })
       .eq("status", "published")
       .eq("visibility", "public")
       .gte("starts_at", new Date().toISOString())
       .order("starts_at", { ascending: true })
       .limit(9);
     events = (data || []) as unknown as EventRow[];
+    eventCount = count || 0;
   } catch {
     // An unconfigured project shows the empty marketplace state; no fabricated listings.
   }
@@ -50,5 +52,5 @@ export default async function Page() {
     };
   });
 
-  return <Home events={cards} />;
+  return <Home events={cards} eventCount={eventCount} />;
 }
