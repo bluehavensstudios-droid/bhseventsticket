@@ -32,6 +32,6 @@ export default function EventCreateForm({categories}:{categories:Category[]}){
    <label>Ticket design<select name="ticketDesign" defaultValue="minimal-premium"><option value="minimal-premium">Minimal premium</option><option value="concert-style">Concert style</option><option value="corporate-event">Corporate event</option><option value="festival-style">Festival style</option><option value="elegant-vip">Elegant VIP</option><option value="modern-gradient">Modern gradient</option><option value="luxury-black-gold">Luxury black & gold</option><option value="colourful-celebration">Colourful celebration</option></select></label>
    <label className="event-auto-design"><input name="ticketDesignAuto" type="checkbox"/> Automatically assign a different ticket design to each attendee</label>
   </section>
-  <section className="event-form-submit"><div><strong>Save as draft</strong><p>Your event won't be visible to the public until it is reviewed and published.</p></div><button className="button" type="submit">Create event draft ↗</button></section>
+  <section className="event-form-submit"><div><strong>Save as draft</strong><p>Your event won&apos;t be visible to the public until it is reviewed and published.</p></div><button className="button" type="submit">Create event draft ↗</button></section>
  </form>;
 }
