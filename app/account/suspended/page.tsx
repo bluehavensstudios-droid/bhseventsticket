@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function SuspendedAccountPage(){return <main className="checkout-result"><div className="checkout-result-mark checkout-result-error">!</div><div className="eyebrow">ACCOUNT ACCESS RESTRICTED</div><h1>Let's talk<br/><em>this through.</em></h1><p>This account has been temporarily restricted by the platform team. If you believe this is a mistake, contact support for a review.</p><Link className="button" href="mailto:support@sonora.events">Contact support ↗</Link><small>Signing out does not remove the restriction.</small></main>;}
