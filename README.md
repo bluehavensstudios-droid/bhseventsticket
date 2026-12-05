@@ -124,6 +124,8 @@ If your hosting plan does not support the configured cron frequency, schedule th
 | `/admin` | Platform administration |
 | `/admin/audit` | Administrative audit trail |
 | `/admin/email` | Ticket email delivery and retry monitor |
+| `/admin/support` | Customer support inbox |
+| `/contact` | Public support request form |
 
 ## Validation
 
@@ -138,7 +140,7 @@ GitHub Actions runs the same checks on pushes and pull requests.
 
 ## Current scope and operational notes
 
-Implemented foundations include event discovery, organiser onboarding, draft event creation, event moderation, event and ticket-tier editing, ticket tiers, banner uploads, ticket design selection, Paystack checkout verification, free-ticket fulfilment, promo codes, ticket QR issuance, email delivery logging, check-in, attendee CSV export, commission configuration, payout requests, payout OTP handling, full-order refunds, audit trail and administrative controls.
+Implemented foundations include event discovery, organiser onboarding, draft event creation, event moderation, event and ticket-tier editing, ticket tiers, banner uploads, ticket design selection, Paystack checkout verification, free-ticket fulfilment, promo codes, ticket QR issuance, email delivery logging, check-in, attendee CSV export, commission configuration, payout requests, payout OTP handling, full-order refunds, audit trail, customer support inbox and administrative controls.
 
 Before a live launch, configure real service credentials, apply and verify all Supabase migrations, test Paystack in test mode, verify email delivery, configure the cron schedule and perform end-to-end tests with real organiser and customer accounts.
 
