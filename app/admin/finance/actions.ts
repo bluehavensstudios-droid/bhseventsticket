@@ -21,7 +21,7 @@ export async function requestFullRefundAction(formData:FormData){
   if(linkError){await admin.from("refunds").update({status:"failed",reason:"Unable to link customer refund request"}).eq("id",refund.id).eq("status","requested");redirect("/admin/finance?refund_error=request");}
  }
  const secret=process.env.PAYSTACK_SECRET_KEY;if(!secret){
-  await admin.from("refunds").update({status:"failed",reason:"Paystack is not configured"}).eq("id",refund.id);
+  await admin.from("refunds").update({status:"failed",reason:"Paystack is not configured"}).eq("id",refund.id).eq("status","requested");
   if(refundRequestId)await admin.from("refund_requests").update({status:"failed",admin_note:"Refund provider is not configured. Please contact support.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
   redirect("/admin/finance?refund_error=config");
  }
@@ -29,8 +29,8 @@ export async function requestFullRefundAction(formData:FormData){
   const response=await fetch("https://api.paystack.co/refund",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({transaction:payment.provider_reference,amount:order.total_amount,customer_note:reason||"Refund requested by event platform",merchant_note:"Full refund for "+order.order_number,reference:refundReference})});
   const result=await response.json();
   if(!response.ok||!result.status){
-   await admin.from("refunds").update({status:"failed",reason:String(result.message||"Paystack refund request failed").slice(0,500)}).eq("id",refund.id);
-   if(refundRequestId)await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider could not start this refund. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
+   const {data:failedRefund}=await admin.from("refunds").update({status:"failed",reason:String(result.message||"Paystack refund request failed").slice(0,500)}).eq("id",refund.id).eq("status","requested").select("id");
+   if(refundRequestId&&failedRefund?.length)await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider could not start this refund. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
    redirect("/admin/finance?refund_error=provider");
   }
   await admin.from("refunds").update({status:"processing",provider_reference:String(result.data?.id||refundReference)}).eq("id",refund.id).eq("status","requested");
