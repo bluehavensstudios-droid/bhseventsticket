@@ -218,3 +218,4 @@ button,input{font:inherit}
 @media(max-width:650px){.payout-balances{grid-template-columns:1fr}.organiser-dashboard-actions{width:100%}.payout-history article{gap:10px;flex-wrap:wrap}}
 
 .admin-payout-amount{display:block;font-size:21px;color:#d2baff;margin-top:12px}.admin-review-card>form{margin-top:12px}.admin-review-card>form button{border:0;cursor:pointer;font-size:10px;padding:11px 14px}
+.refund-status{display:inline-block;font:8px 'DM Mono';letter-spacing:.08em;color:#c7b0f5;margin-top:4px}.refund-details{margin-top:12px;text-align:left}.refund-details summary{font-size:9px;color:#ffbdc9;cursor:pointer}.refund-details form{display:grid;gap:8px;margin-top:10px}.refund-details label{display:grid;gap:6px;font-size:9px;color:#bcb3c7}.refund-details input{height:35px;background:#0c0b11;border:1px solid #ffffff22;border-radius:4px;padding:0 9px;color:white;font-size:10px}.refund-details button{justify-self:start;cursor:pointer;font-size:9px;padding:9px 11px}
