@@ -8,9 +8,9 @@ import {
 } from "lucide-react";
 
 const events = [
-  { id: 1, slug: "the-lagos-sound", category: "LIVE MUSIC", date: "18 JUL", title: "The Lagos Sound", venue: "Landmark Beach, Lagos", price: "₦15,000", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85", tone: "violet" },
-  { id: 2, slug: "afterglow-festival", category: "FESTIVAL", date: "26 JUL", title: "Afterglow Festival", venue: "Eko Atlantic, Lagos", price: "₦25,000", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1000&q=85", tone: "orange" },
-  { id: 3, slug: "a-night-in-colours", category: "CULTURE", date: "02 AUG", title: "A Night in Colours", venue: "The Ark, Lekki", price: "₦8,500", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85", tone: "blue" },
+  { id: 1, slug: "the-lagos-sound", category: "LIVE MUSIC", date: "16 JAN", title: "The Lagos Sound", venue: "Landmark Beach, Lagos", price: "₦15,000", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85", tone: "violet" },
+  { id: 2, slug: "afterglow-festival", category: "FESTIVAL", date: "23 JAN", title: "Afterglow Festival", venue: "Eko Atlantic, Lagos", price: "₦25,000", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1000&q=85", tone: "orange" },
+  { id: 3, slug: "a-night-in-colours", category: "CULTURE", date: "06 FEB", title: "A Night in Colours", venue: "The Ark, Lekki", price: "₦8,500", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85", tone: "blue" },
 ];
 
 const categories = ["All events", "Live music", "Festivals", "Conferences", "Arts & culture", "Nightlife"];
@@ -21,7 +21,8 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const filteredEvents = useMemo(() => events.filter((event) => {
     const matchesQuery = `${event.title} ${event.venue} ${event.category}`.toLowerCase().includes(query.toLowerCase());
-    const matchesCategory = activeCategory === "All events" || event.category.toLowerCase() === activeCategory.toLowerCase();
+    const normalizedCategory = activeCategory.toLowerCase().replace(/s$/, "");
+    const matchesCategory = activeCategory === "All events" || event.category.toLowerCase().includes(normalizedCategory) || (activeCategory === "Arts & culture" && event.category === "CULTURE");
     return matchesQuery && matchesCategory;
   }), [query, activeCategory]);
 
