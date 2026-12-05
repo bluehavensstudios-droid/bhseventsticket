@@ -1,0 +1,7 @@
+import { createClient } from "@/lib/supabase/server";
+import { updateSupportMessageAction } from "./actions";
+export const dynamic = "force-dynamic";
+export default async function AdminSupportPage(){
+ const supabase=await createClient();const {data:messages}=await supabase.from("support_messages").select("id,name,email,subject,message,status,created_at,updated_at").order("created_at",{ascending:false}).limit(200);
+ return <section className="admin-content"><div className="admin-page-heading"><div><div className="eyebrow">CUSTOMER CARE</div><h1>Support inbox</h1><p>Messages from customers, ticket holders and event organisers.</p></div></div><div className="support-inbox">{messages?.map(message=><article key={message.id}><div className="support-inbox-top"><strong>{message.subject}</strong><span>{message.status.replace("_"," ").toUpperCase()}</span></div><div className="support-inbox-meta">{message.name} · <a href={"mailto:"+message.email}>{message.email}</a> · {new Date(message.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</div><p>{message.message}</p><form action={updateSupportMessageAction}><input type="hidden" name="messageId" value={message.id}/><select name="status" defaultValue={message.status}><option value="open">Open</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select><button className="outline-button" type="submit">Update status</button></form></article>)}</div></section>;
+}
