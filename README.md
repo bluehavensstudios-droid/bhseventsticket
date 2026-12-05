@@ -117,6 +117,7 @@ If your hosting plan does not support the configured cron frequency, schedule th
 | `/auth/sign-up`, `/auth/sign-in` | Customer authentication |
 | `/account` | Customer account |
 | `/tickets` | Signed-in ticket wallet |
+| `/account/orders` | Customer order history |
 | `/organiser/start` | Organiser onboarding |
 | `/organiser` | Organiser dashboard |
 | `/organiser/events/new` | Create event drafts |
