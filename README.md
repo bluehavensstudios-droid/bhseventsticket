@@ -43,6 +43,7 @@ Open http://localhost:3000.
 | `PAYSTACK_WEBHOOK_SECRET` | Paystack webhook signing secret |
 | `RESEND_API_KEY` | Transactional email provider |
 | `EMAIL_FROM` | Verified sender address |
+| `EMAIL_ENCRYPTION_KEY` | 32-byte hex key used to encrypt retryable ticket-email payloads; generate with `openssl rand -hex 32` |
 | `CRON_SECRET` | Bearer secret for the scheduled settlement endpoint |
 
 Never commit real credentials or service-role keys.
@@ -89,7 +90,7 @@ Use test credentials and test webhooks before enabling live payments. Transfers 
 
 ### Resend
 
-Verify the sending domain and configure `RESEND_API_KEY` and `EMAIL_FROM`. Ticket links are sent after payment verification. Email delivery failures are logged; a full retry/outbox workflow remains a follow-up task.
+Verify the sending domain and configure `RESEND_API_KEY` and `EMAIL_FROM`. Ticket links are sent after payment verification. Ticket-email payloads are encrypted in the outbox using `EMAIL_ENCRYPTION_KEY`; the scheduled worker retries transient delivery failures. Keep this key stable and back it up securely. If it is not configured, email delivery falls back to a one-time attempt and cannot be retried.
 
 ### Supabase Auth
 
@@ -139,4 +140,4 @@ Implemented foundations include event discovery, organiser onboarding, draft eve
 
 Before a live launch, configure real service credentials, apply and verify all Supabase migrations, test Paystack in test mode, verify email delivery, configure the cron schedule and perform end-to-end tests with real organiser and customer accounts.
 
-Current limitations include full-order rather than partial refunds, manual Paystack Dashboard resolution for refunds marked `needs_attention`, and no complete email retry/outbox interface. Organiser-specific commission overrides, richer analytics and additional operational reporting remain planned work.
+Current limitations include full-order rather than partial refunds, manual Paystack Dashboard resolution for refunds marked `needs_attention`, and no complete email retry/outbox administration interface. Organiser-specific commission overrides, richer analytics and additional operational reporting remain planned work.
