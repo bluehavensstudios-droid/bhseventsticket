@@ -14,8 +14,10 @@ export default function TicketScanner({eventId}:{eventId:string}){
  async function startCamera(){
   setError("");setCamera(true);
   try{
+   const video=videoRef.current;
+   if(!video)throw new Error("Camera preview is not ready.");
    const reader=new BrowserQRCodeReader();
-   const controls=await reader.decodeFromVideoDevice(undefined,videoRef.current,(decoded)=>{
+   const controls=await reader.decodeFromVideoDevice(undefined,video,(decoded)=>{
     if(decoded){const value=decoded.getText();controlsRef.current?.stop();setCamera(false);setToken(value);void validate(value);}
    });
    controlsRef.current=controls;
