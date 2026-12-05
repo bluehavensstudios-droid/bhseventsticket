@@ -20,7 +20,7 @@ export default function Home({ events }: { events: EventCardData[] }) {
     const normalizedCategory = activeCategory.toLowerCase().replace(/s$/, "");
     const matchesCategory = activeCategory === "All events" || event.category.toLowerCase().includes(normalizedCategory) || (activeCategory === "Arts & culture" && event.category === "CULTURE");
     return matchesQuery && matchesCategory;
-  }), [query, activeCategory]);
+  }), [events, query, activeCategory]);
 
   return (
     <main>
@@ -33,7 +33,7 @@ export default function Home({ events }: { events: EventCardData[] }) {
           <a href="#about" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#organise" onClick={() => setMenuOpen(false)}>For organisers</a>
         </nav>
-        <div className="header-actions"><a className="login-link" href="#login">Log in</a><a className="button button-small" href="#events">Find your tickets <ArrowUpRight size={15}/></a></div>
+        <div className="header-actions"><a className="login-link" href="/auth/sign-in">Log in</a><a className="button button-small" href="#events">Find your tickets <ArrowUpRight size={15}/></a></div>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
