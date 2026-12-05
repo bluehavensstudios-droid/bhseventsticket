@@ -53,7 +53,7 @@ export async function googleSignInAction() {
 
 export async function requestPasswordResetAction(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/auth/forgot-password?error=invalid");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/auth/forgot-password?error=invalid");
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() + "/auth/callback?next=/auth/reset-password" });
   if (error) redirect("/auth/forgot-password?error=send");
