@@ -12,7 +12,7 @@ export async function POST(request:Request){
  const expected=createHmac("sha512",secret).update(raw).digest("hex");
  const provided=Buffer.from(signature,"utf8"),calculated=Buffer.from(expected,"utf8");
  if(provided.length!==calculated.length||!timingSafeEqual(provided,calculated))return NextResponse.json({error:"Invalid webhook signature."},{status:401});
- let event:{event?:string;data?:{reference?:string;transfer_code?:string;reason?:string}};
+ let event:{event?:string;data?:{reference?:string;transfer_code?:string;reason?:string;transaction_reference?:string;refund_reference?:string;amount?:number;status?:string}};
  try{event=JSON.parse(raw);}catch{return NextResponse.json({error:"Invalid payload."},{status:400});}
  if(!event.data?.reference)return NextResponse.json({received:true});
  if(["transfer.success","transfer.failed","transfer.reversed"].includes(event.event||"")){
@@ -27,6 +27,23 @@ export async function POST(request:Request){
    }
   }else if(payout.status!=="failed"&&payout.status!=="paid"){
    await admin.rpc("fail_organizer_payout",{target_payout:payout.id,reason:String(event.data.reason||"Paystack transfer failed").slice(0,300)});
+  }
+  return NextResponse.json({received:true});
+ }
+ if((event.event||"").startsWith("refund.")){
+  const transactionReference=event.data.transaction_reference||event.data.reference;
+  if(!transactionReference)return NextResponse.json({received:true});
+  const admin=createAdminClient();
+  const {data:payment}=await admin.from("payment_transactions").select("order_id").eq("provider_reference",transactionReference).maybeSingle();
+  if(!payment)return NextResponse.json({received:true});
+  const {data:refund}=await admin.from("refunds").select("id,status,amount").eq("order_id",payment.order_id).in("status",["requested","processing"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(!refund)return NextResponse.json({received:true});
+  if(event.event==="refund.processed"){
+   await admin.rpc("complete_order_refund",{target_transaction_reference:transactionReference,target_refund_reference:event.data.refund_reference||null});
+  }else if(event.event==="refund.failed"){
+   await admin.from("refunds").update({status:"failed",provider_reference:event.data.refund_reference||null,processed_at:new Date().toISOString(),reason:"Paystack reported that the refund failed"}).eq("id",refund.id);
+  }else{
+   await admin.from("refunds").update({status:"processing",provider_reference:event.data.refund_reference||null}).eq("id",refund.id);
   }
   return NextResponse.json({received:true});
  }
