@@ -6,10 +6,13 @@ import { verifyAndCompletePaystackPayment } from "@/lib/payments/verify-paystack
 export async function POST(request:Request){
  const secret=process.env.PAYSTACK_SECRET_KEY;
  if(!secret)return NextResponse.json({error:"Webhook is not configured."},{status:503});
- const signature=request.headers.get("x-paystack-signature");
+ const modernSignature=request.headers.get("paystack-signature");
+ const legacySignature=request.headers.get("x-paystack-signature");
+ const signature=modernSignature||legacySignature;
  if(!signature)return NextResponse.json({error:"Missing signature."},{status:401});
+ const signingSecret=modernSignature?(process.env.PAYSTACK_WEBHOOK_SECRET||secret):secret;
  const raw=await request.text();
- const expected=createHmac("sha512",secret).update(raw).digest("hex");
+ const expected=createHmac("sha512",signingSecret).update(raw).digest("hex");
  const provided=Buffer.from(signature,"utf8"),calculated=Buffer.from(expected,"utf8");
  if(provided.length!==calculated.length||!timingSafeEqual(provided,calculated))return NextResponse.json({error:"Invalid webhook signature."},{status:401});
  let event:{event?:string;data?:{reference?:string;transfer_code?:string;reason?:string;transaction_reference?:string;refund_reference?:string;amount?:number;status?:string}};
