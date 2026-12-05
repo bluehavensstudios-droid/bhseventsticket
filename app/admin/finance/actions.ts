@@ -18,7 +18,7 @@ export async function requestFullRefundAction(formData:FormData){
  if(insertError||!refund)redirect("/admin/finance?refund_error=existing");
  if(refundRequestId){
   const {error:linkError}=await admin.from("refund_requests").update({refund_id:refund.id,updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
-  if(linkError){await admin.from("refunds").update({status:"failed",reason:"Unable to link customer refund request"}).eq("id",refund.id);redirect("/admin/finance?refund_error=request");}
+  if(linkError){await admin.from("refunds").update({status:"failed",reason:"Unable to link customer refund request"}).eq("id",refund.id).eq("status","requested");redirect("/admin/finance?refund_error=request");}
  }
  const secret=process.env.PAYSTACK_SECRET_KEY;if(!secret){
   await admin.from("refunds").update({status:"failed",reason:"Paystack is not configured"}).eq("id",refund.id);
@@ -33,11 +33,17 @@ export async function requestFullRefundAction(formData:FormData){
    if(refundRequestId)await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider could not start this refund. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
    redirect("/admin/finance?refund_error=provider");
   }
-  await admin.from("refunds").update({status:"processing",provider_reference:String(result.data?.id||refundReference)}).eq("id",refund.id);
+  await admin.from("refunds").update({status:"processing",provider_reference:String(result.data?.id||refundReference)}).eq("id",refund.id).eq("status","requested");
   if(refundRequestId)await admin.from("refund_requests").update({status:"approved",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
   await supabase.from("audit_logs").insert({actor_id:user.id,action:"full_refund_requested",entity_type:"order",entity_id:order.id,after_data:{refund_reference:refundReference,amount:order.total_amount,refund_request_id:refundRequestId||null}});
   redirect("/admin/finance?refund_requested=1");
- }catch(error){if(error instanceof Error&&error.message==="NEXT_REDIRECT")throw error;await admin.from("refunds").update({status:"failed",reason:"Unable to reach Paystack"}).eq("id",refund.id);if(refundRequestId)await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider could not be reached. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");redirect("/admin/finance?refund_error=provider");}
+ }catch(error){
+  if(error instanceof Error&&error.message==="NEXT_REDIRECT")throw error;
+  await admin.from("refunds").update({status:"processing",reason:"Provider response was not received. Verify the refund in Paystack before attempting another refund."}).eq("id",refund.id).eq("status","requested");
+  if(refundRequestId)await admin.from("refund_requests").update({status:"approved",admin_note:"The refund request was sent, but provider confirmation is pending. The platform will update this request when Paystack confirms its status.",updated_at:new Date().toISOString()}).eq("id",refundRequestId).eq("status","pending");
+  await supabase.from("audit_logs").insert({actor_id:user.id,action:"refund_provider_response_uncertain",entity_type:"order",entity_id:order.id,after_data:{refund_id:refund.id,refund_reference:refundReference}});
+  redirect("/admin/finance?refund_error=uncertain");
+ }
 }
 
 export async function rejectRefundRequestAction(formData:FormData){
