@@ -6,7 +6,7 @@ export async function moderateEventAction(formData:FormData){
  const eventId=String(formData.get("eventId")||"");const decision=String(formData.get("decision")||"");
  if(!["published","rejected"].includes(decision))redirect("/admin/events");
  const {supabase,user}=await requireAdmin();
- const {data:before}=await supabase.from("events").select("id,status,title").eq("id",eventId).maybeSingle();if(!before)redirect("/admin/events");
+ const {data:before}=await supabase.from("events").select("id,status,title,organizer_id").eq("id",eventId).maybeSingle();if(!before)redirect("/admin/events");
  const {error}=await supabase.from("events").update({status:decision,...(decision==="published"?{published_at:new Date().toISOString()}:{})}).eq("id",eventId);
  if(error)redirect("/admin/events?error=save");
  await supabase.from("audit_logs").insert({actor_id:user.id,action:"event_"+decision,entity_type:"event",entity_id:eventId,before_data:{status:before.status},after_data:{status:decision,title:before.title}});
