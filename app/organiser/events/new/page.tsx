@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import EventCreateForm from "@/app/organiser/events/EventCreateForm";
 
+export const dynamic = "force-dynamic";
 export default async function NewEventPage({searchParams}:{searchParams:Promise<{error?:string}>}){
  const params=await searchParams;
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
