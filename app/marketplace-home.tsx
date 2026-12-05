@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, CirclePlay, Headphones, MapPin, Menu, Music2,
+  ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, CirclePlay, Headphones, MapPin, Menu, Music2,
   Search, ShieldCheck, Sparkles, Ticket, Users, X, Zap
 } from "lucide-react";
 
