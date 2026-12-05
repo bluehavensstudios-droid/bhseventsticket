@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type PaystackVerifyResponse={status:boolean;message?:string;data?:{status:string;reference:string;amount:number;currency:string;id:number;gateway_response?:string}};
+type PaystackVerifyResponse={status:boolean;message?:string;data?:{status:string;reference:string;amount:number;currency:string;id:number;fees?:number;gateway_response?:string}};
 type IssuedTicket={public_id:string;token:string};
 
 function escapeHtml(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));}
@@ -46,6 +46,7 @@ export async function verifyAndCompletePaystackPayment(reference:string){
   target_reference:reference,provider_id:String(verified.data.id),paid_amount:verified.data.amount,ticket_tokens:tokens,
  });
  if(completionError)throw new Error(completionError.message);
+ if(Number.isSafeInteger(verified.data.fees)&&Number(verified.data.fees)>=0){await admin.rpc("record_gateway_fee",{target_reference:reference,gateway_fee_amount:verified.data.fees});}
  if(completion?.status==="already_processed")return {status:"already_processed",orderId:order.id};
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
@@ -56,5 +57,25 @@ export async function verifyAndCompletePaystackPayment(reference:string){
    // Payment and ticket issuance are already committed; delivery failure is recorded for support follow-up.
   }
  }
+ return {status:"processed",orderId:order.id,ticketCount:tickets.length};
+}
+
+
+export async function completeFreeOrder(reference:string){
+ const admin=createAdminClient();
+ const {data:payment}=await admin.from("payment_transactions").select("order_id,amount,status").eq("provider_reference",reference).maybeSingle();
+ if(!payment||payment.amount!==0)throw new Error("This is not a valid free order");
+ if(payment.status==="success")return {status:"already_processed",orderId:payment.order_id};
+ const {data:order}=await admin.from("orders").select("id,order_number,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
+ if(!order||!order.reservation_expires_at||new Date(order.reservation_expires_at)<=new Date())throw new Error("The free ticket reservation has expired");
+ const {data:items,error}=await admin.from("order_items").select("id,quantity").eq("order_id",order.id);
+ if(error||!items)throw new Error("Unable to load free order items");
+ const tokens:{order_item_id:string;token:string}[]=[];
+ for(const item of items){for(let index=0;index<item.quantity;index++)tokens.push({order_item_id:item.id,token:randomBytes(32).toString("base64url")});}
+ const {data:completion,error:completionError}=await admin.rpc("complete_paid_order",{target_reference:reference,provider_id:"FREE",paid_amount:0,ticket_tokens:tokens});
+ if(completionError)throw new Error(completionError.message);
+ const tickets=(completion?.tickets||[]) as IssuedTicket[];
+ const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
+ if(tickets.length){try{await sendTicketEmail({email:order.buyer_email,name:order.buyer_name,orderNumber:order.order_number,eventTitle:event?.title||"Your event",eventDate:event?.starts_at?new Date(event.starts_at).toLocaleString("en-NG",{dateStyle:"full",timeStyle:"short",timeZone:"Africa/Lagos"}):"See event details",venue:[event?.venue_name,event?.address,event?.city,event?.country].filter(Boolean).join(", ")||"See event details",tickets});}catch{/* Email delivery failure is recorded; the free tickets remain issued. */}}
  return {status:"processed",orderId:order.id,ticketCount:tickets.length};
 }
