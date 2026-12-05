@@ -6,7 +6,7 @@ const schema=z.string().regex(/^\d+(?:\.\d{1,2})?$/).transform(value=>{const [wh
 export async function requestPayoutAction(formData:FormData){
  const parsed=schema.safeParse(String(formData.get("amount")||""));if(!parsed.success)redirect("/organiser/payouts?error=amount");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
- const {data,error}=await supabase.rpc("request_organizer_payout",{requested_amount:parsed.data});
+ const {error}=await supabase.rpc("request_organizer_payout",{requested_amount:parsed.data});
  if(error)redirect("/organiser/payouts?error=request");
  redirect("/organiser/payouts?requested=1");
 }
