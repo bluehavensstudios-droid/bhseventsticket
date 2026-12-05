@@ -50,7 +50,7 @@ export async function updateTicketTypeAction(formData:FormData){
  const name=String(formData.get("name")||"").trim(),description=String(formData.get("description")||"").trim();
  const price=String(formData.get("price")||""),quantity=Number(formData.get("quantityTotal"));
  const min=Number(formData.get("minPerOrder")),max=Number(formData.get("maxPerOrder"));
- if(name.length<2||name.length>80||!/^\d+(?:\.\d{1,2})?$/.test(price)||!Number.isSafeInteger(quantity)||quantity<1||!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100)redirect("/organiser/events/"+eventId+"/edit?error=ticket");
+ if(name.length<2||name.length>80||!/^\d+(?:\.\d{1,2})?$/.test(price)||!Number.isSafeInteger(kobo(price))||kobo(price)<0||kobo(price)>100000000000||!Number.isSafeInteger(quantity)||quantity<1||quantity>1000000||!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100)redirect("/organiser/events/"+eventId+"/edit?error=ticket");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const editable=await getEditableEvent(eventId,user.id);if(!editable)redirect("/organiser/events/"+eventId);
  const {data:current}=await supabase.from("ticket_types").select("quantity_sold,quantity_reserved").eq("id",ticketId).eq("event_id",eventId).maybeSingle();
@@ -62,7 +62,7 @@ export async function updateTicketTypeAction(formData:FormData){
 export async function addTicketTypeAction(formData:FormData){
  const eventId=String(formData.get("eventId")||"");const name=String(formData.get("name")||"").trim();const price=String(formData.get("price")||"");
  const quantity=Number(formData.get("quantityTotal")),max=Number(formData.get("maxPerOrder")||"5");
- if(name.length<2||name.length>80||!/^\d+(?:\.\d{1,2})?$/.test(price)||!Number.isSafeInteger(quantity)||quantity<1||!Number.isInteger(max)||max<1||max>100)redirect("/organiser/events/"+eventId+"/edit?error=ticket");
+ if(name.length<2||name.length>80||!/^\d+(?:\.\d{1,2})?$/.test(price)||!Number.isSafeInteger(kobo(price))||kobo(price)<0||kobo(price)>100000000000||!Number.isSafeInteger(quantity)||quantity<1||quantity>1000000||!Number.isInteger(max)||max<1||max>100)redirect("/organiser/events/"+eventId+"/edit?error=ticket");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const editable=await getEditableEvent(eventId,user.id);if(!editable)redirect("/organiser/events/"+eventId);
  const {count}=await supabase.from("ticket_types").select("id",{count:"exact",head:true}).eq("event_id",eventId);
