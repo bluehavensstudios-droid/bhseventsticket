@@ -69,7 +69,7 @@ export async function completeFreeOrder(reference:string){
  if(!payment||payment.amount!==0)throw new Error("This is not a valid free order");
  await admin.from("payment_transactions").update({provider:"free"}).eq("provider_reference",reference);
  if(payment.status==="success")return {status:"already_processed",orderId:payment.order_id};
- const {data:order}=await admin.from("orders").select("id,order_number,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
+ const {data:order}=await admin.from("orders").select("id,order_number,buyer_id,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
  if(!order||!order.reservation_expires_at||new Date(order.reservation_expires_at)<=new Date())throw new Error("The free ticket reservation has expired");
  const {data:items,error}=await admin.from("order_items").select("id,quantity").eq("order_id",order.id);
  if(error||!items)throw new Error("Unable to load free order items");
