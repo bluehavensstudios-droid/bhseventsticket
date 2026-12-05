@@ -46,6 +46,7 @@ export async function verifyAndCompletePaystackPayment(reference:string){
   target_reference:reference,provider_id:String(verified.data.id),paid_amount:verified.data.amount,ticket_tokens:tokens,
  });
  if(completionError)throw new Error(completionError.message);
+ await admin.rpc("assign_ticket_designs",{target_order_id:order.id});
  if(Number.isSafeInteger(verified.data.fees)&&Number(verified.data.fees)>=0){await admin.rpc("record_gateway_fee",{target_reference:reference,gateway_fee_amount:verified.data.fees});}
  if(completion?.status==="already_processed")return {status:"already_processed",orderId:order.id};
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
@@ -75,6 +76,7 @@ export async function completeFreeOrder(reference:string){
  for(const item of items){for(let index=0;index<item.quantity;index++)tokens.push({order_item_id:item.id,token:randomBytes(32).toString("base64url")});}
  const {data:completion,error:completionError}=await admin.rpc("complete_paid_order",{target_reference:reference,provider_id:"FREE-"+reference,paid_amount:0,ticket_tokens:tokens});
  if(completionError)throw new Error(completionError.message);
+ await admin.rpc("assign_ticket_designs",{target_order_id:order.id});
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
  if(tickets.length){try{await sendTicketEmail({email:order.buyer_email,name:order.buyer_name,orderNumber:order.order_number,eventTitle:event?.title||"Your event",eventDate:event?.starts_at?new Date(event.starts_at).toLocaleString("en-NG",{dateStyle:"full",timeStyle:"short",timeZone:"Africa/Lagos"}):"See event details",venue:[event?.venue_name,event?.address,event?.city,event?.country].filter(Boolean).join(", ")||"See event details",tickets});}catch{/* Email delivery failure is recorded; the free tickets remain issued. */}}
