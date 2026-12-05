@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const schema=z.object({
+ eventSlug:z.string().min(1).max(100),
+ buyerName:z.string().trim().min(2).max(100),
+ buyerEmail:z.string().trim().email().max(254),
+ buyerPhone:z.string().trim().max(30).optional(),
+ items:z.array(z.object({ticketTypeId:z.string().uuid(),quantity:z.number().int().min(1).max(10)})).min(1).max(12),
+});
+export async function POST(request:Request){
+ const secret=process.env.PAYSTACK_SECRET_KEY;
+ if(!secret)return NextResponse.json({error:"Checkout is not configured yet."},{status:503});
+ let input:unknown;try{input=await request.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
+ const parsed=schema.safeParse(input);if(!parsed.success)return NextResponse.json({error:"Check your contact details and ticket selection."},{status:400});
+ try{
+  const supabase=await createClient();
+  const {data:checkout,error}=await supabase.rpc("create_checkout_order",{
+   target_event_slug:parsed.data.eventSlug,buyer_full_name:parsed.data.buyerName,
+   buyer_email_address:parsed.data.buyerEmail,buyer_phone_number:parsed.data.buyerPhone||"",
+   requested_items:parsed.data.items.map(item=>({ticket_type_id:item.ticketTypeId,quantity:item.quantity})),
+  });
+  if(error||!checkout)return NextResponse.json({error:error?.message||"Unable to reserve these tickets."},{status:409});
+  if(Number(checkout.amount)<=0)return NextResponse.json({error:"Free-ticket checkout is not enabled yet. Please contact the event organiser."},{status:409});
+
+  const site=process.env.NEXT_PUBLIC_SITE_URL||new URL(request.url).origin;
+  const response=await fetch("https://api.paystack.co/transaction/initialize",{
+   method:"POST",headers:{"Authorization":"Bearer "+secret,"Content-Type":"application/json"},
+   body:JSON.stringify({email:parsed.data.buyerEmail,amount:checkout.amount,reference:checkout.reference,currency:"NGN",
+    callback_url:site+"/checkout/verify?reference="+encodeURIComponent(checkout.reference),
+    metadata:{order_id:checkout.order_id,platform:"BHSEventsTicket"}}),
+   cache:"no-store",
+  });
+  const payload=await response.json();
+  if(!response.ok||!payload.status||payload.data?.reference!==checkout.reference||!payload.data?.authorization_url){
+   const admin=createAdminClient();await admin.rpc("release_checkout_order",{target_reference:checkout.reference,reason_text:"paystack_initialization_failed"});
+   return NextResponse.json({error:"The payment provider could not start checkout. Your ticket reservation has been released."},{status:502});
+  }
+  const admin=createAdminClient();
+  const {error:updateError}=await admin.from("payment_transactions").update({authorization_url:payload.data.authorization_url,status:"pending",gateway_response:{initialized:true}}).eq("provider_reference",checkout.reference);
+  if(updateError){await admin.rpc("release_checkout_order",{target_reference:checkout.reference,reason_text:"payment_record_update_failed"});return NextResponse.json({error:"Unable to prepare payment. Please try again."},{status:500});}
+  return NextResponse.json({authorizationUrl:payload.data.authorization_url,reference:checkout.reference});
+ }catch(error){
+  const message=error instanceof Error?error.message:"Unexpected checkout error.";
+  return NextResponse.json({error:message.includes("Supabase")?"Checkout database is not configured yet.":"Unable to start checkout right now."},{status:500});
+ }
+}
