@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(values) {
+      setAll(values: { name: string; value: string; options: import("@supabase/ssr").CookieOptions }[]) {
         values.forEach(({ name, value, options }) => {
           request.cookies.set(name, value);
           response.cookies.set(name, value, options);
