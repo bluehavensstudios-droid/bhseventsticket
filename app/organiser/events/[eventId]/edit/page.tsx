@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addTicketTypeAction,hideTicketTypeAction,updateEventDetailsAction,updateTicketTypeAction } from "./actions";
 
 export const dynamic = "force-dynamic";
-function localDate(value:string|null){return value?new Date(value).toLocaleString("sv-SE",{timeZone:"Africa/Lagos"}).slice(0,16):"";}
+function localDate(value:string|null){return value?new Date(value).toLocaleString("sv-SE",{timeZone:"Africa/Lagos"}).replace(" ","T").slice(0,16):"";}
 export default async function EditEventPage({params,searchParams}:{params:Promise<{eventId:string}>;searchParams:Promise<{error?:string;saved?:string}>}){
  const [{eventId},query]=await Promise.all([params,searchParams]);const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const [{data:event},{data:categories},{data:tickets}]=await Promise.all([
