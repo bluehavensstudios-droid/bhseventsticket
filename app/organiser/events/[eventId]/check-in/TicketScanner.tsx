@@ -24,7 +24,7 @@ export default function TicketScanner({eventId}:{eventId:string}){
   }catch(e){setCamera(false);setError(e instanceof Error?e.message:"Camera access was not available.");}
  }
  function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;setCamera(false);}
- useEffect(()=>()=>{controlsRef.current?.stop();},[]);
+ useEffect(()=>{return ()=>{controlsRef.current?.stop();};},[]);
  return <section className="ticket-scanner"><div className="eyebrow">DOOR MANAGEMENT</div><h2>Scan a ticket.</h2><p>Use the attendee&apos;s QR code or enter the secure ticket code manually.</p>
   <div className="scanner-actions"><button type="button" className="button" onClick={camera?stopCamera:startCamera}>{camera?"Stop camera":"Open camera scanner"}</button></div>
   {camera&&<div className="scanner-video-wrap"><video ref={videoRef} muted playsInline/><span>Hold the QR code inside the frame</span></div>}
