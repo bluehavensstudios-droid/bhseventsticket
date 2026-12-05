@@ -41,7 +41,8 @@ export async function POST(request:Request){
   const admin=createAdminClient();
   const {error:updateError}=await admin.from("payment_transactions").update({authorization_url:payload.data.authorization_url,status:"pending",gateway_response:{initialized:true}}).eq("provider_reference",checkout.reference);
   if(updateError){await admin.rpc("release_checkout_order",{target_reference:checkout.reference,reason_text:"payment_record_update_failed"});return NextResponse.json({error:"Unable to prepare payment. Please try again."},{status:500});}
-  return NextResponse.json({authorizationUrl:payload.data.authorization_url,reference:checkout.reference});
+  const {data:order}=await admin.from("orders").select("subtotal,platform_fee,total_amount,currency").eq("id",checkout.order_id).maybeSingle();
+  return NextResponse.json({authorizationUrl:payload.data.authorization_url,reference:checkout.reference,subtotal:order?.subtotal??0,platformFee:Math.max(0,(order?.total_amount??0)-(order?.subtotal??0)),amount:order?.total_amount??checkout.amount,currency:order?.currency??"NGN"});
  }catch(error){
   const message=error instanceof Error?error.message:"Unexpected checkout error.";
   return NextResponse.json({error:message.includes("Supabase")?"Checkout database is not configured yet.":"Unable to start checkout right now."},{status:500});
