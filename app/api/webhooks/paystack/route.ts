@@ -21,7 +21,7 @@ export async function POST(request:Request){
   if(!payout)return NextResponse.json({received:true});
   if(event.event==="transfer.success"){
    if(payout.status!=="paid"){
-    await admin.from("payouts").update({status:"paid",provider_reference:event.data.transfer_code||null,processed_at:new Date().toISOString()}).eq("id",payout.id);
+    await admin.rpc("complete_organizer_payout",{target_payout:payout.id,transfer_code:event.data.transfer_code||event.data.reference});
     const {data:organizer}=await admin.from("organizers").select("owner_id").eq("id",payout.organizer_id).maybeSingle();
     if(organizer?.owner_id)await admin.from("notifications").insert({user_id:organizer.owner_id,type:"payout_paid",title:"Your payout has been sent",body:"Your organiser payout has been marked as paid.",action_url:"/organiser/payouts"});
    }
