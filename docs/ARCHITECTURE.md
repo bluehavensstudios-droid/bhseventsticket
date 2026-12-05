@@ -6,7 +6,7 @@ A multi-role event discovery and ticketing marketplace with a SONORA-inspired da
 
 - **Customers** discover events, purchase free or paid tickets, access their ticket wallet and receive digital admission passes.
 - **Organisers** complete verification, create and edit events, configure ticket tiers, manage attendees, scan tickets and request payouts.
-- **Administrators** moderate events and organisers, configure commissions, oversee refunds and payouts, manage users, review audit history, monitor email delivery and handle support messages.
+- **Administrators** moderate events and organisers, configure commissions, review customer refund requests, oversee refunds and payouts, manage users, review audit history, monitor email delivery and handle support messages.
 
 ## Stack
 
@@ -20,7 +20,7 @@ A multi-role event discovery and ticketing marketplace with a SONORA-inspired da
 
 ## Data and security model
 
-The authoritative schema is the ordered SQL migration history in `supabase/migrations/` (0001–0033 at the time of this update). Do not apply the historical `db/schema.sql`.
+The authoritative schema is the ordered SQL migration history in `supabase/migrations/` (0001–0036 at the time of this update). Do not apply the historical `db/schema.sql`.
 
 Core entities include profiles, organisers, event categories, events, event images, ticket types, promo codes, orders, order items, payment transactions, commission rules and entries, organiser balances, ledger entries, payouts, refunds, tickets, check-ins, notifications, email logs, encrypted email outbox, audit logs, support messages and platform settings.
 
