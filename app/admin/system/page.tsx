@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 function keyReady(value:string|undefined){if(!value)return false;if(/^[0-9a-f]{64}$/i.test(value))return true;return Buffer.from(value,"base64").length===32;}
 export default async function AdminSystemPage(){
- const env=[
+ const env:[string,boolean][]=[
   ["Public site URL",Boolean(process.env.NEXT_PUBLIC_SITE_URL)],
   ["Supabase project URL",Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL)],
   ["Supabase public key",Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)],
