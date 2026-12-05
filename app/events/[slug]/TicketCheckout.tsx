@@ -18,6 +18,7 @@ export default function TicketCheckout({eventSlug,tickets}:{eventSlug:string;tic
   try{
    const response=await fetch("/api/payments/initialize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventSlug,buyerName:name,buyerEmail:email,buyerPhone:phone||undefined,items:selected.map(t=>({ticketTypeId:t.id,quantity:quantities[t.id]}))})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to reserve tickets.");
+   if(data.free){window.location.assign("/checkout/success?order="+encodeURIComponent(data.orderId));return;}
    setQuote(data as Quote);
   }catch(e){setError(e instanceof Error?e.message:"Checkout could not be started.");}
   finally{setLoading(false);}
