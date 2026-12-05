@@ -144,7 +144,7 @@ GitHub Actions runs the same checks on pushes and pull requests.
 
 ## Current scope and operational notes
 
-Implemented foundations include event discovery, organiser onboarding, draft event creation, event moderation, event and ticket-tier editing, ticket tiers, banner uploads, ticket design selection, Paystack checkout verification, free-ticket fulfilment, promo codes, ticket QR issuance, email delivery logging, check-in, attendee CSV export, commission configuration, payout requests, payout OTP handling, customer refund requests, full-order refunds, audit trail, customer support inbox with database-enforced submission rate limits, private support notes and administrative controls.
+Implemented foundations include event discovery, organiser onboarding, draft event creation, event moderation, event and ticket-tier editing, ticket tiers, banner uploads, ticket design selection, Paystack checkout verification, free-ticket fulfilment, promo codes, ticket QR issuance, email delivery logging, check-in, attendee CSV export, commission configuration, payout requests, payout OTP handling, customer refund requests, full-order refunds with customer refund requests, audit trail, customer support inbox with database-enforced submission rate limits, private support notes and administrative controls.
 
 Before a live launch, configure real service credentials, apply and verify all Supabase migrations, test Paystack in test mode, verify email delivery, configure the cron schedule, complete legal review of the draft terms and privacy notice, and perform end-to-end tests with real organiser and customer accounts.
 
