@@ -15,3 +15,16 @@ export async function openTicketWalletAction(formData:FormData){
  if(error)redirect("/tickets?error=reissue");
  redirect("/tickets/"+encodeURIComponent(ticket.public_id)+"?token="+encodeURIComponent(token));
 }
+
+export async function updateTicketAttendeeAction(formData:FormData){
+ const ticketId=String(formData.get("ticketId")||"");const attendeeName=String(formData.get("attendeeName")||"").trim();
+ if(attendeeName.length<2||attendeeName.length>100)redirect("/tickets?error=attendee");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
+ const admin=createAdminClient();const {data:ticket}=await admin.from("tickets").select("id,status,attendee_email,orders!inner(buyer_id,status)").eq("id",ticketId).maybeSingle();
+ const order=Array.isArray(ticket?.orders)?ticket.orders[0]:ticket?.orders;
+ if(!ticket||(!user.email||ticket.attendee_email.toLowerCase()!==user.email.toLowerCase())&&order?.buyer_id!==user.id)redirect("/tickets");
+ if(ticket.status!=="valid"||order?.status!=="paid")redirect("/tickets?error=attendee");
+ const {error}=await admin.from("tickets").update({attendee_name:attendeeName}).eq("id",ticket.id);
+ if(error)redirect("/tickets?error=attendee");
+ redirect("/tickets?updated=1");
+}
