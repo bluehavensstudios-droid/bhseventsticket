@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
 export default async function TicketWalletPage(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const {data:tickets}=await supabase.from("tickets").select("public_id,status,issued_at,attendee_name,events(title,starts_at,venue_name,city),ticket_types(name)").order("issued_at",{ascending:false});
