@@ -56,6 +56,10 @@ export async function createEventAction(formData:FormData){
  let startsAt:string,endsAt:string;
  try{startsAt=toLagosIso(parsed.data.startsAt);endsAt=toLagosIso(parsed.data.endsAt);}catch{redirect("/organiser/events/new?error=date");}
  if(new Date(endsAt)<=new Date(startsAt))redirect("/organiser/events/new?error=date");
+ const banner=formData.get("banner");
+ if(banner instanceof File&&banner.size>0){
+  if(banner.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(banner.type))redirect("/organiser/events/new?error=banner");
+ }
  const slug=slugify(parsed.data.title)+"-"+randomUUID().slice(0,8);
  const {data:eventId,error}=await supabase.rpc("create_event_with_tickets",{
   event_input:{
@@ -67,5 +71,11 @@ export async function createEventAction(formData:FormData){
   },ticket_input:tickets
  });
  if(error||!eventId)redirect("/organiser/events/new?error=save");
+ if(banner instanceof File&&banner.size>0){
+  const extension=banner.type==="image/png"?"png":banner.type==="image/webp"?"webp":"jpg";
+  const path=organizer.id+"/"+eventId+"/"+randomUUID()+"."+extension;
+  const {error:uploadError}=await supabase.storage.from("event-media").upload(path,banner,{contentType:banner.type,upsert:false});
+  if(!uploadError){const {data:publicUrl}=supabase.storage.from("event-media").getPublicUrl(path);await supabase.from("events").update({banner_url:publicUrl.publicUrl}).eq("id",eventId);}
+ }
  redirect("/organiser?created=1");
 }
