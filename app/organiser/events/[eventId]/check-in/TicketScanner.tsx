@@ -25,7 +25,7 @@ export default function TicketScanner({eventId}:{eventId:string}){
  }
  function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;setCamera(false);}
  useEffect(()=>()=>{controlsRef.current?.stop();},[]);
- return <section className="ticket-scanner"><div className="eyebrow">DOOR MANAGEMENT</div><h2>Scan a ticket.</h2><p>Use the attendee's QR code or enter the secure ticket code manually.</p>
+ return <section className="ticket-scanner"><div className="eyebrow">DOOR MANAGEMENT</div><h2>Scan a ticket.</h2><p>Use the attendee&apos;s QR code or enter the secure ticket code manually.</p>
   <div className="scanner-actions"><button type="button" className="button" onClick={camera?stopCamera:startCamera}>{camera?"Stop camera":"Open camera scanner"}</button></div>
   {camera&&<div className="scanner-video-wrap"><video ref={videoRef} muted playsInline/><span>Hold the QR code inside the frame</span></div>}
   <form onSubmit={e=>{e.preventDefault();void validate(token.trim());}} className="scanner-manual"><label>Manual QR token<input value={token} onChange={e=>setToken(e.target.value)} placeholder="Paste ticket QR token" required minLength={32}/></label><button className="outline-button" disabled={busy||token.trim().length<32}>{busy?"Checking…":"Validate ticket"}</button></form>
