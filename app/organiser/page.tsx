@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
 export default async function OrganiserDashboard(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const {data:organiser}=await supabase.from("organizers").select("id,display_name,verification_status,slug").eq("owner_id",user.id).maybeSingle();if(!organiser)redirect("/organiser/start");
