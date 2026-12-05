@@ -11,7 +11,7 @@ create or replace function public.create_checkout_order_with_promo(
 as $$
 declare
  result jsonb;
- order_id uuid;
+ created_order_id uuid;
  o public.orders%rowtype;
  promo public.promo_codes%rowtype;
  net_subtotal bigint;
@@ -23,13 +23,13 @@ declare
  maximum bigint;
  fee_bearer text:='organizer';
  total bigint;
- organizer_net bigint;
+ net_to_organizer bigint;
 begin
  result:=public.create_checkout_order(target_event_slug,buyer_full_name,buyer_email_address,buyer_phone_number,requested_items);
- order_id:=(result->>'order_id')::uuid;
+ created_order_id:=(result->>'order_id')::uuid;
  if nullif(trim(coalesce(promo_code_input,'')),'') is null then return result; end if;
 
- select * into o from public.orders where id=order_id for update;
+ select * into o from public.orders where id=created_order_id for update;
  select * into promo from public.promo_codes
  where event_id=o.event_id and upper(code)=upper(trim(promo_code_input))
  for update;
@@ -56,11 +56,11 @@ begin
  if maximum is not null then commission:=least(commission,maximum); end if;
  commission:=least(greatest(commission,0),net_subtotal);
  total:=net_subtotal+case when fee_bearer='buyer' then commission else 0 end;
- organizer_net:=net_subtotal-case when fee_bearer='organizer' then commission else 0 end;
+ net_to_organizer:=net_subtotal-case when fee_bearer='organizer' then commission else 0 end;
 
  update public.orders set promo_code_id=promo.id,discount_amount=discount,platform_fee=commission,
-  total_amount=total,organizer_net=organizer_net,updated_at=now() where id=order_id;
- update public.payment_transactions set amount=total,updated_at=now() where order_id=order_id;
+  total_amount=total,organizer_net=net_to_organizer,updated_at=now() where id=created_order_id;
+ update public.payment_transactions pt set amount=total,updated_at=now() where pt.order_id=created_order_id;
  update public.promo_codes set reserved_count=reserved_count+1 where id=promo.id;
  return result||jsonb_build_object('amount',total,'subtotal',o.subtotal,'discount',discount,'platform_fee',case when fee_bearer='buyer' then commission else 0 end,'currency',o.currency);
 end; $$;
