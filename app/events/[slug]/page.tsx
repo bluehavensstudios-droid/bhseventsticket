@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import TicketCheckout from "./TicketCheckout";
