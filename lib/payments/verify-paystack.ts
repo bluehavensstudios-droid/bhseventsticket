@@ -65,6 +65,7 @@ export async function completeFreeOrder(reference:string){
  const admin=createAdminClient();
  const {data:payment}=await admin.from("payment_transactions").select("order_id,amount,status").eq("provider_reference",reference).maybeSingle();
  if(!payment||payment.amount!==0)throw new Error("This is not a valid free order");
+ await admin.from("payment_transactions").update({provider:"free"}).eq("provider_reference",reference);
  if(payment.status==="success")return {status:"already_processed",orderId:payment.order_id};
  const {data:order}=await admin.from("orders").select("id,order_number,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
  if(!order||!order.reservation_expires_at||new Date(order.reservation_expires_at)<=new Date())throw new Error("The free ticket reservation has expired");
@@ -72,7 +73,7 @@ export async function completeFreeOrder(reference:string){
  if(error||!items)throw new Error("Unable to load free order items");
  const tokens:{order_item_id:string;token:string}[]=[];
  for(const item of items){for(let index=0;index<item.quantity;index++)tokens.push({order_item_id:item.id,token:randomBytes(32).toString("base64url")});}
- const {data:completion,error:completionError}=await admin.rpc("complete_paid_order",{target_reference:reference,provider_id:"FREE",paid_amount:0,ticket_tokens:tokens});
+ const {data:completion,error:completionError}=await admin.rpc("complete_paid_order",{target_reference:reference,provider_id:"FREE-"+reference,paid_amount:0,ticket_tokens:tokens});
  if(completionError)throw new Error(completionError.message);
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
