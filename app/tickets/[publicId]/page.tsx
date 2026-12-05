@@ -1,6 +1,5 @@
 import { createHash } from "crypto";
 
-export const dynamic = "force-dynamic";
 import QRCode from "qrcode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import PrintTicketButton from "./PrintTicketButton";
 
 export const metadata={robots:{index:false,follow:false}};
+export const dynamic = "force-dynamic";
 export default async function DigitalTicketPage({params,searchParams}:{params:Promise<{publicId:string}>;searchParams:Promise<{token?:string}>}){
  const [{publicId},{token}]=await Promise.all([params,searchParams]);
  if(!token||token.length<32||token.length>160)notFound();
