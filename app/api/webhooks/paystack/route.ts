@@ -45,7 +45,7 @@ export async function POST(request:Request){
    await admin.rpc("complete_order_refund",{target_transaction_reference:transactionReference,target_refund_reference:event.data.refund_reference||null});
   }else if(event.event==="refund.failed"){
    await admin.from("refunds").update({status:"failed",provider_reference:event.data.refund_reference||refund.provider_reference,processed_at:new Date().toISOString(),reason:"Paystack reported that the refund failed"}).eq("id",refund.id);
-   await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider reported that this refund could not be completed. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("refund_id",refund.id).eq("status","approved");
+   await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider reported that this refund could not be completed. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("refund_id",refund.id).in("status",["pending","approved"]);
   }else if(event.event==="refund.needs-attention"){
    await admin.from("refunds").update({status:"needs_attention",provider_reference:event.data.refund_reference||refund.provider_reference,reason:"Paystack requires customer bank details to continue this refund"}).eq("id",refund.id);
   }else{
