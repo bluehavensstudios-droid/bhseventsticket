@@ -6,7 +6,7 @@ create policy "public can view event media" on storage.objects for select using(
 create policy "organizer uploads own event media" on storage.objects for insert to authenticated
 with check(
  bucket_id='event-media'
- and array_length(storage.foldername(name),1)>=3
+ and array_length(storage.foldername(name),1)>=2
  and exists(
   select 1 from public.events e
   join public.organizers o on o.id=e.organizer_id
