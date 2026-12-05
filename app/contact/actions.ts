@@ -1,11 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { supportMessageSchema } from "@/lib/validation/support";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-const schema=z.object({name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(254),subject:z.string().trim().min(4).max(140),message:z.string().trim().min(20).max(5000),website:z.string().max(0)});
 export async function createSupportMessageAction(formData:FormData){
- const parsed=schema.safeParse({name:formData.get("name"),email:formData.get("email"),subject:formData.get("subject"),message:formData.get("message"),website:formData.get("website")||""});
+ const parsed=supportMessageSchema.safeParse({name:formData.get("name"),email:formData.get("email"),subject:formData.get("subject"),message:formData.get("message"),website:formData.get("website")||""});
  if(!parsed.success)redirect("/contact?error=details");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  const admin=createAdminClient();
