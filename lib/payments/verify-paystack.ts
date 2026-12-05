@@ -36,19 +36,19 @@ async function logEmail(admin:ReturnType<typeof createAdminClient>,payload:Ticke
  await admin.from("email_logs").insert({recipient:payload.email,template_key:"ticket_purchase_confirmation",provider:"resend",provider_id:providerId,status,attempt_count:attempt,last_error:error,sent_at:status==="sent"?new Date().toISOString():null});
 }
 async function sendTicketEmail(input:TicketEmailPayload,orderId:string){
- const admin=createAdminClient();const apiKey=process.env.RESEND_API_KEY;const from=process.env.EMAIL_FROM;
- if(!apiKey||!from){await admin.from("email_logs").insert({recipient:input.email,template_key:"ticket_purchase_confirmation",status:"skipped_missing_configuration",attempt_count:0});return;}
- const key=emailEncryptionKey();
+ const admin=createAdminClient();const apiKey=process.env.RESEND_API_KEY;const from=process.env.EMAIL_FROM;const key=emailEncryptionKey();
  if(!key){
+  if(!apiKey||!from){await admin.from("email_logs").insert({recipient:input.email,template_key:"ticket_purchase_confirmation",status:"skipped_missing_configuration",attempt_count:0});return;}
   try{const id=await deliverTicketEmail(input,apiKey,from);await logEmail(admin,input,"sent",id,null,1);}
   catch(error){await logEmail(admin,input,"failed",null,error instanceof Error?error.message:"Email delivery failed",1);throw error;}
   return;
  }
- const encrypted=encryptEmailPayload(input,key);
- const {data:row,error:insertError}=await admin.from("email_outbox").insert({order_id:orderId,recipient:input.email,template_key:"ticket_purchase_confirmation",...encrypted,status:"processing",attempt_count:1,last_attempt_at:new Date().toISOString()}).select("id").single();
- if(insertError||!row){await logEmail(admin,input,"failed",null,"Unable to queue encrypted ticket email",1);throw new Error("Unable to queue ticket email");}
+ const encrypted=encryptEmailPayload(input,key);const configured=Boolean(apiKey&&from);
+ const {data:row,error:insertError}=await admin.from("email_outbox").insert({order_id:orderId,recipient:input.email,template_key:"ticket_purchase_confirmation",...encrypted,status:configured?"processing":"pending",attempt_count:configured?1:0,last_attempt_at:configured?new Date().toISOString():null}).select("id").single();
+ if(insertError||!row){await logEmail(admin,input,"failed",null,"Unable to queue encrypted ticket email",configured?1:0);throw new Error("Unable to queue ticket email");}
+ if(!configured){await logEmail(admin,input,"queued_missing_configuration",null,null,0);return;}
  try{
-  const id=await deliverTicketEmail(input,apiKey,from);
+  const id=await deliverTicketEmail(input,apiKey!,from!);
   await admin.from("email_outbox").update({status:"sent",provider_id:id,sent_at:new Date().toISOString(),last_error:null}).eq("id",row.id);
   await logEmail(admin,input,"sent",id,null,1);
  }catch(error){
@@ -66,7 +66,7 @@ export async function retryTicketEmailOutbox(){
  if(error)throw new Error("Unable to claim email outbox batch");
  let processed=0;
  for(const item of (items||[]) as OutboxRow[]){
-  let payload:TicketEmailPayload;
+  let payload:TicketEmailPayload|null=null;
   try{
    payload=decryptEmailPayload(item,key);
    const providerId=await deliverTicketEmail(payload,apiKey,from);
