@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PayoutAccountForm from "./PayoutAccountForm";
 import { requestPayoutAction } from "./actions";
+export const dynamic = "force-dynamic";
 export default async function PayoutsPage({searchParams}:{searchParams:Promise<{error?:string;requested?:string}>}){
  const params=await searchParams;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const {data:organizer}=await supabase.from("organizers").select("id,display_name,verification_status,payout_account_name,payout_bank_name,payout_account_last4").eq("owner_id",user.id).maybeSingle();if(!organizer)redirect("/organiser/start");
