@@ -12,7 +12,7 @@ export default function TicketCheckout({eventSlug,tickets}:{eventSlug:string;tic
  const selected=useMemo(()=>tickets.filter(t=>(quantities[t.id]||0)>0),[tickets,quantities]);
  const count=selected.reduce((sum,t)=>sum+(quantities[t.id]||0),0);
  const subtotal=selected.reduce((sum,t)=>sum+t.unit_amount*(quantities[t.id]||0),0);
- function change(id:string,next:number){setQuote(null);setQuantities(current=>({...current,[id]:Math.max(0,next)}));}
+ function change(ticket:Tier,delta:number){setQuote(null);setQuantities(current=>{const currentQty=current[ticket.id]||0;const next=delta>0?(currentQty===0?ticket.min_per_order:currentQty+1):(currentQty<=ticket.min_per_order?0:currentQty-1);return {...current,[ticket.id]:Math.max(0,Math.min(ticket.max_per_order,ticket.quantity_total-ticket.quantity_sold-ticket.quantity_reserved,next))};});}
  async function reserve(){
   setError("");setLoading(true);
   try{
