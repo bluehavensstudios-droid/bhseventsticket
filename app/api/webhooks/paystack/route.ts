@@ -39,7 +39,7 @@ export async function POST(request:Request){
   const admin=createAdminClient();
   const {data:payment}=await admin.from("payment_transactions").select("order_id").eq("provider_reference",transactionReference).maybeSingle();
   if(!payment)return NextResponse.json({received:true});
-  const {data:refund}=await admin.from("refunds").select("id,status,amount").eq("order_id",payment.order_id).in("status",["requested","processing"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  const {data:refund}=await admin.from("refunds").select("id,status,amount").eq("order_id",payment.order_id).in("status",["requested","processing","needs_attention"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(!refund)return NextResponse.json({received:true});
   if(event.event==="refund.processed"){
    await admin.rpc("complete_order_refund",{target_transaction_reference:transactionReference,target_refund_reference:event.data.refund_reference||null});
