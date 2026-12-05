@@ -7,15 +7,11 @@ import {
   Search, ShieldCheck, Sparkles, Ticket, Users, X, Zap
 } from "lucide-react";
 
-const events = [
-  { id: 1, slug: "the-lagos-sound", category: "LIVE MUSIC", date: "16 JAN", title: "The Lagos Sound", venue: "Landmark Beach, Lagos", price: "₦15,000", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85", tone: "violet" },
-  { id: 2, slug: "afterglow-festival", category: "FESTIVAL", date: "23 JAN", title: "Afterglow Festival", venue: "Eko Atlantic, Lagos", price: "₦25,000", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1000&q=85", tone: "orange" },
-  { id: 3, slug: "a-night-in-colours", category: "CULTURE", date: "06 FEB", title: "A Night in Colours", venue: "The Ark, Lekki", price: "₦8,500", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85", tone: "blue" },
-];
-
 const categories = ["All events", "Live music", "Festivals", "Conferences", "Arts & culture", "Nightlife"];
 
-export default function Home() {
+type EventCardData = { id: string; slug: string; category: string; date: string; title: string; venue: string; price: string; image: string };
+
+export default function Home({ events }: { events: EventCardData[] }) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All events");
   const [menuOpen, setMenuOpen] = useState(false);
