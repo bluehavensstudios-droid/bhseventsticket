@@ -16,6 +16,7 @@ export default function EventCreateForm({categories}:{categories:Category[]}){
    <label>Event name<input name="title" required minLength={5} maxLength={140} placeholder="Give your event a memorable name"/></label>
    <label>Short introduction <span>Optional</span><input name="summary" maxLength={240} placeholder="A one-line description for your event page"/></label>
    <label>Full event description<textarea name="description" required minLength={20} maxLength={12000} rows={6} placeholder="What can attendees expect? Include highlights, speakers, performers or activities."/></label>
+   <label>Event banner <span>Optional · JPG, PNG or WebP · up to 5 MB</span><input name="banner" type="file" accept="image/jpeg,image/png,image/webp"/></label>
    <div className="event-form-two"><label>Category<select name="categoryId" defaultValue=""><option value="">Choose a category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Event format<select name="format" value={format} onChange={e=>setFormat(e.target.value)}><option value="physical">In person</option><option value="virtual">Virtual</option><option value="hybrid">Hybrid</option></select></label></div>
   </section>
   <section className="event-form-section"><div className="event-form-section-head"><span>02</span><div><h2>Date, time and location</h2><p>Times are currently entered in West Africa Time (Lagos).</p></div></div>
