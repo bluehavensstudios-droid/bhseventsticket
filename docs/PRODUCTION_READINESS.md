@@ -15,7 +15,7 @@ This checklist separates repository implementation from external configuration. 
 - [ ] Create a production Supabase project and store its project reference securely.
 - [ ] Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and server-only `SUPABASE_SERVICE_ROLE_KEY`.
 - [ ] Apply all migrations in `supabase/migrations/` in numerical order with the Supabase CLI.
-- [ ] Verify migration history includes 0001 through 0033.
+- [ ] Verify migration history includes 0001 through 0036.
 - [ ] Confirm the `event-media` storage bucket exists and its policies restrict uploads to the owning organiser/event path.
 - [ ] Confirm Row Level Security is enabled on all application tables and test buyer, organiser, admin and anonymous access separately.
 - [ ] Configure Auth site URL, production redirect URLs, email verification and Google OAuth (if enabled).
@@ -32,7 +32,7 @@ This checklist separates repository implementation from external configuration. 
 - [ ] Test amount and currency mismatches; no order should become paid on a client callback alone.
 - [ ] Test inventory restoration after failed or expired checkout.
 - [ ] Test promo reservation, redemption and release under concurrent checkout attempts.
-- [ ] Test full refunds while organiser proceeds are pending and after proceeds have become available.
+- [ ] Test customer refund requests, approval and rejection, and provider-failure recovery. Test full refunds while organiser proceeds are pending and after proceeds have become available.
 - [ ] Test payout transfer success, failure and reversal before enabling automated transfers.
 - [ ] Confirm the platform commission rule is explicitly configured before selling paid tickets.
 
