@@ -34,7 +34,7 @@ export async function verifyAndCompletePaystackPayment(reference:string){
  if(paymentError||!payment)throw new Error("Payment reference is not recognised by this platform");
  if(payment.amount!==verified.data.amount||payment.currency!==verified.data.currency)throw new Error("Verified payment does not match the order amount");
  if(payment.status==="success")return {status:"already_processed",orderId:payment.order_id};
- const {data:order,error:orderError}=await admin.from("orders").select("id,order_number,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
+ const {data:order,error:orderError}=await admin.from("orders").select("id,order_number,buyer_id,buyer_name,buyer_email,event_id,reservation_expires_at").eq("id",payment.order_id).maybeSingle();
  if(orderError||!order)throw new Error("Order record could not be found");
  if(!order.reservation_expires_at||new Date(order.reservation_expires_at)<=new Date())throw new Error("Ticket reservation expired. Payment requires review and refund.");
 
@@ -51,6 +51,7 @@ export async function verifyAndCompletePaystackPayment(reference:string){
  if(completion?.status==="already_processed")return {status:"already_processed",orderId:order.id};
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
+ if(order.buyer_id){await admin.from("notifications").insert({user_id:order.buyer_id,type:"ticket_purchase",title:"Your tickets are ready",body:"Your payment was verified and your digital tickets have been issued.",action_url:"/tickets"});}
  if(tickets.length){
   try {
    await sendTicketEmail({email:order.buyer_email,name:order.buyer_name,orderNumber:order.order_number,eventTitle:event?.title||"Your event",eventDate:event?.starts_at?new Date(event.starts_at).toLocaleString("en-NG",{dateStyle:"full",timeStyle:"short",timeZone:"Africa/Lagos"}):"See event details",venue:[event?.venue_name,event?.address,event?.city,event?.country].filter(Boolean).join(", ")||"See event details",tickets});
@@ -79,6 +80,7 @@ export async function completeFreeOrder(reference:string){
  await admin.rpc("assign_ticket_designs",{target_order_id:order.id});
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
+ if(order.buyer_id){await admin.from("notifications").insert({user_id:order.buyer_id,type:"ticket_purchase",title:"Your free tickets are ready",body:"Your free digital tickets have been issued.",action_url:"/tickets"});}
  if(tickets.length){try{await sendTicketEmail({email:order.buyer_email,name:order.buyer_name,orderNumber:order.order_number,eventTitle:event?.title||"Your event",eventDate:event?.starts_at?new Date(event.starts_at).toLocaleString("en-NG",{dateStyle:"full",timeStyle:"short",timeZone:"Africa/Lagos"}):"See event details",venue:[event?.venue_name,event?.address,event?.city,event?.country].filter(Boolean).join(", ")||"See event details",tickets});}catch{/* Email delivery failure is recorded; the free tickets remain issued. */}}
  return {status:"processed",orderId:order.id,ticketCount:tickets.length};
 }
