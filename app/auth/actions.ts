@@ -51,6 +51,27 @@ export async function googleSignInAction() {
   redirect(data.url);
 }
 
+export async function requestPasswordResetAction(formData: FormData) {
+  const email = String(formData.get("email") || "").trim();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/auth/forgot-password?error=invalid");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() + "/auth/callback?next=/auth/reset-password" });
+  if (error) redirect("/auth/forgot-password?error=send");
+  redirect("/auth/forgot-password?sent=1");
+}
+
+export async function updatePasswordAction(formData: FormData) {
+  const password = String(formData.get("password") || "");
+  const confirmation = String(formData.get("confirmation") || "");
+  if (password.length < 10 || password.length > 128 || password !== confirmation) redirect("/auth/reset-password?error=invalid");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/sign-in?error=callback");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect("/auth/reset-password?error=save");
+  redirect("/account?password=updated");
+}
+
 export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
