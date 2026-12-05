@@ -8,9 +8,9 @@ import {
 } from "lucide-react";
 
 const events = [
-  { id: 1, category: "LIVE MUSIC", date: "18 JUL", title: "The Lagos Sound", venue: "Landmark Beach, Lagos", price: "₦15,000", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85", tone: "violet" },
-  { id: 2, category: "FESTIVAL", date: "26 JUL", title: "Afterglow Festival", venue: "Eko Atlantic, Lagos", price: "₦25,000", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1000&q=85", tone: "orange" },
-  { id: 3, category: "CULTURE", date: "02 AUG", title: "A Night in Colours", venue: "The Ark, Lekki", price: "₦8,500", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85", tone: "blue" },
+  { id: 1, slug: "the-lagos-sound", category: "LIVE MUSIC", date: "18 JUL", title: "The Lagos Sound", venue: "Landmark Beach, Lagos", price: "₦15,000", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85", tone: "violet" },
+  { id: 2, slug: "afterglow-festival", category: "FESTIVAL", date: "26 JUL", title: "Afterglow Festival", venue: "Eko Atlantic, Lagos", price: "₦25,000", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1000&q=85", tone: "orange" },
+  { id: 3, slug: "a-night-in-colours", category: "CULTURE", date: "02 AUG", title: "A Night in Colours", venue: "The Ark, Lekki", price: "₦8,500", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85", tone: "blue" },
 ];
 
 const categories = ["All events", "Live music", "Festivals", "Conferences", "Arts & culture", "Nightlife"];
@@ -19,9 +19,11 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All events");
   const [menuOpen, setMenuOpen] = useState(false);
-  const filteredEvents = useMemo(() => events.filter((event) =>
-    `${event.title} ${event.venue} ${event.category}`.toLowerCase().includes(query.toLowerCase())
-  ), [query]);
+  const filteredEvents = useMemo(() => events.filter((event) => {
+    const matchesQuery = `${event.title} ${event.venue} ${event.category}`.toLowerCase().includes(query.toLowerCase());
+    const matchesCategory = activeCategory === "All events" || event.category.toLowerCase() === activeCategory.toLowerCase();
+    return matchesQuery && matchesCategory;
+  }), [query, activeCategory]);
 
   return (
     <main>
@@ -68,7 +70,7 @@ export default function Home() {
       <section className="events-section section-wrap" id="events">
         <div className="section-heading"><div><div className="eyebrow">THE GOOD STUFF HAPPENS HERE</div><h2>Find your <em>next</em><br/>great moment.</h2></div><a className="text-link" href="#all-events">Explore all events <ArrowUpRight size={17}/></a></div>
         <div className="event-tools"><div className="search-box"><Search size={18}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, artists, places..." aria-label="Search events"/><span>⌘ K</span></div><div className="category-list">{categories.map((category) => <button key={category} className={activeCategory === category ? "category active" : "category"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div></div>
-        <div className="event-grid">{filteredEvents.map((event) => <article className="event-card" key={event.id}><a href={`/events/${event.id}`} className="event-image"><img src={event.image} alt={event.title}/><span className="event-date">{event.date}</span><span className="event-arrow"><ArrowUpRight size={18}/></span></a><div className="event-info"><div className="event-category">{event.category}</div><h3>{event.title}</h3><div className="event-venue"><MapPin size={14}/>{event.venue}</div><div className="event-card-bottom"><strong>From {event.price}</strong><span>Get tickets <ArrowUpRight size={14}/></span></div></div></article>)}</div>
+        <div className="event-grid">{filteredEvents.map((event) => <article className="event-card" key={event.id}><a href={`/events/${event.slug}`} className="event-image"><img src={event.image} alt={event.title}/><span className="event-date">{event.date}</span><span className="event-arrow"><ArrowUpRight size={18}/></span></a><div className="event-info"><div className="event-category">{event.category}</div><h3>{event.title}</h3><div className="event-venue"><MapPin size={14}/>{event.venue}</div><div className="event-card-bottom"><strong>From {event.price}</strong><span>Get tickets <ArrowUpRight size={14}/></span></div></div></article>)}</div>
         {filteredEvents.length === 0 && <div className="empty-state">No events match that search. Try another name or location.</div>}
         <div className="events-footnote"><span><span className="live-dot"/> CURATED FOR YOUR KIND OF NIGHT</span><span>MORE MOMENTS ARE BEING ADDED <ArrowRight size={14}/></span></div>
       </section>
