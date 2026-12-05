@@ -1,6 +1,6 @@
 "use client";
 import { useMemo,useState } from "react";
-import { Minus,Plus,ShieldCheck,Ticket } from "lucide-react";
+import { Minus,Plus,ShieldCheck } from "lucide-react";
 
 type Tier={id:string;name:string;description:string|null;unit_amount:number;currency:string;quantity_total:number;quantity_sold:number;quantity_reserved:number;min_per_order:number;max_per_order:number;sales_start_at:string|null;sales_end_at:string|null};
 type Quote={authorizationUrl:string;reference:string;subtotal:number;platformFee:number;amount:number;currency:string};
