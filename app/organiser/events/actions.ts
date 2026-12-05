@@ -15,7 +15,7 @@ const eventSchema=z.object({
  venueName:z.string().trim().max(160).optional(),
  address:z.string().trim().max(240).optional(),
  city:z.string().trim().max(100).optional(),
- country:z.string().trim().min(2).max(80),
+ country:z.string().trim().min(2).max(80).default("Nigeria"),
  onlineUrl:z.string().url().optional().or(z.literal("")),
  contactEmail:z.string().email().optional().or(z.literal("")),
 });
