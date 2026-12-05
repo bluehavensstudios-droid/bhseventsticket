@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import TicketCheckout from "./TicketCheckout";
@@ -14,6 +13,7 @@ type EventRecord={
  organizers:{display_name:string;slug:string;logo_url:string|null}|null;
  ticket_types:{id:string;name:string;description:string|null;unit_amount:number;currency:string;quantity_total:number;quantity_sold:number;quantity_reserved:number;min_per_order:number;max_per_order:number;sales_start_at:string|null;sales_end_at:string|null;is_visible:boolean}[];
 };
+export const dynamic = "force-dynamic";
 export default async function EventPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;let event:EventRecord|null=null;
  try{
