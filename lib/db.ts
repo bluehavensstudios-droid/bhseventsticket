@@ -1,5 +1,4 @@
 import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -7,5 +6,10 @@ if (!databaseUrl) {
   throw new Error("DATABASE_URL is not configured. Add your Neon pooled connection string.");
 }
 
-const sql = neon(databaseUrl);
-export const db = drizzle(sql);
+// Server-only Neon SQL client. Never import this module into a Client Component.
+export const sql = neon(databaseUrl);
+
+export async function checkDatabaseConnection() {
+  const rows = await sql`select current_database() as database_name, now() as connected_at`;
+  return rows[0];
+}
