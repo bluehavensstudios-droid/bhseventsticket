@@ -122,6 +122,8 @@ If your hosting plan does not support the configured cron frequency, schedule th
 | `/organiser/events/new` | Create event drafts |
 | `/organiser/payouts` | Bank setup and payout requests |
 | `/admin` | Platform administration |
+| `/admin/audit` | Administrative audit trail |
+| `/admin/email` | Ticket email delivery and retry monitor |
 
 ## Validation
 
@@ -140,4 +142,4 @@ Implemented foundations include event discovery, organiser onboarding, draft eve
 
 Before a live launch, configure real service credentials, apply and verify all Supabase migrations, test Paystack in test mode, verify email delivery, configure the cron schedule and perform end-to-end tests with real organiser and customer accounts.
 
-Current limitations include full-order rather than partial refunds, manual Paystack Dashboard resolution for refunds marked `needs_attention`, and no complete email retry/outbox administration interface. Organiser-specific commission overrides, richer analytics and additional operational reporting remain planned work.
+Current limitations include full-order rather than partial refunds, manual Paystack Dashboard resolution for refunds marked `needs_attention`,  Organiser-specific commission overrides, richer analytics and additional operational reporting remain planned work.
