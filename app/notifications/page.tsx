@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { markAllNotificationsReadAction,markNotificationReadAction } from "./actions";
+export const dynamic = "force-dynamic";
 export default async function NotificationsPage(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const {data:notifications}=await supabase.from("notifications").select("id,type,title,body,action_url,read_at,created_at").order("created_at",{ascending:false}).limit(100);
