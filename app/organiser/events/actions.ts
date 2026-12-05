@@ -10,6 +10,8 @@ const eventSchema=z.object({
  description:z.string().trim().min(20).max(12000),
  categoryId:z.string().uuid().optional(),
  format:z.enum(["physical","virtual","hybrid"]),
+ ticketDesign:z.enum(["minimal-premium","concert-style","corporate-event","festival-style","elegant-vip","modern-gradient","luxury-black-gold","colourful-celebration"]),
+ ticketDesignAuto:z.boolean(),
  startsAt:z.string().min(1),
  endsAt:z.string().min(1),
  venueName:z.string().trim().max(160).optional(),
@@ -37,7 +39,7 @@ export async function createEventAction(formData:FormData){
  if(!organizer)redirect("/organiser/start");
  const parsed=eventSchema.safeParse({
   title:formData.get("title"),summary:formData.get("summary")||undefined,description:formData.get("description"),
-  categoryId:formData.get("categoryId")||undefined,format:formData.get("format"),startsAt:formData.get("startsAt"),
+  categoryId:formData.get("categoryId")||undefined,format:formData.get("format"),ticketDesign:formData.get("ticketDesign")||"minimal-premium",ticketDesignAuto:formData.get("ticketDesignAuto")==="on",startsAt:formData.get("startsAt"),
   endsAt:formData.get("endsAt"),venueName:formData.get("venueName")||undefined,address:formData.get("address")||undefined,
   city:formData.get("city")||undefined,country:formData.get("country")||"Nigeria",onlineUrl:formData.get("onlineUrl")||"",
   contactEmail:formData.get("contactEmail")||"",
@@ -71,6 +73,7 @@ export async function createEventAction(formData:FormData){
   },ticket_input:tickets
  });
  if(error||!eventId)redirect("/organiser/events/new?error=save");
+ await supabase.from("events").update({ticket_design:parsed.data.ticketDesign,ticket_design_auto:parsed.data.ticketDesignAuto}).eq("id",eventId);
  if(banner instanceof File&&banner.size>0){
   const extension=banner.type==="image/png"?"png":banner.type==="image/webp"?"webp":"jpg";
   const path=organizer.id+"/"+eventId+"/"+randomUUID()+"."+extension;
