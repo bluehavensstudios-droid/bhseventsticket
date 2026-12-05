@@ -113,7 +113,8 @@ If your hosting plan does not support the configured cron frequency, schedule th
 
 | Route | Purpose |
 |---|---|
-| `/` | Public event discovery |
+| `/` | Public event discovery homepage |
+| `/events` | Searchable, filterable and paginated event directory |
 | `/events/[slug]` | Event detail and checkout |
 | `/auth/sign-up`, `/auth/sign-in` | Customer authentication |
 | `/account` | Customer account |
