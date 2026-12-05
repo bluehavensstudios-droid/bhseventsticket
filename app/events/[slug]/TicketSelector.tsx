@@ -56,7 +56,7 @@ export default function TicketSelector({ event }: { event: PublicEvent }) {
         </button>
       </div>
       <div className="checkout-readiness" id="checkout-readiness">
-        <strong>You're one step closer.</strong>
+        <strong>You&apos;re one step closer.</strong>
         <p>Your selection is ready to review. Online checkout will be enabled when the platform's inventory, order and verified Paystack payment services are connected. No payment is taken on this preview.</p>
       </div>
     </section>
