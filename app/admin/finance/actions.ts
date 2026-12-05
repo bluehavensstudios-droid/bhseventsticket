@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 export async function requestFullRefundAction(formData:FormData){
- const orderId=String(formData.get("orderId")||"");const reason=String(formData.get("reason")||"").trim().slice(0,500);
+ const orderId=String(formData.get("orderId")||"");const refundRequestId=String(formData.get("refundRequestId")||"");const reason=String(formData.get("reason")||"").trim().slice(0,500);
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profile?.role!=="admin")redirect("/account");
+ if(refundRequestId){const {data:request}=await supabase.from("refund_requests").select("id,order_id,status").eq("id",refundRequestId).eq("order_id",orderId).maybeSingle();if(!request||request.status!=="pending")redirect("/admin/finance?refund_error=request");}
  const {data:order}=await supabase.from("orders").select("id,order_number,status,total_amount,buyer_email,payment_transactions(provider,provider_reference,status)").eq("id",orderId).maybeSingle();
  if(!order||order.status!=="paid")redirect("/admin/finance?refund_error=state");
  const payment=Array.isArray(order.payment_transactions)?order.payment_transactions[0]:order.payment_transactions;
@@ -21,7 +22,20 @@ export async function requestFullRefundAction(formData:FormData){
   const result=await response.json();
   if(!response.ok||!result.status){await admin.from("refunds").update({status:"failed",reason:String(result.message||"Paystack refund request failed").slice(0,500)}).eq("id",refund.id);redirect("/admin/finance?refund_error=provider");}
   await admin.from("refunds").update({status:"processing",provider_reference:String(result.data?.id||refundReference)}).eq("id",refund.id);
-  await supabase.from("audit_logs").insert({actor_id:user.id,action:"full_refund_requested",entity_type:"order",entity_id:order.id,after_data:{refund_reference:refundReference,amount:order.total_amount}});
+  if(refundRequestId)await admin.from("refund_requests").update({status:"approved",refund_id:refund.id,updated_at:new Date().toISOString()}).eq("id",refundRequestId);
+  await supabase.from("audit_logs").insert({actor_id:user.id,action:"full_refund_requested",entity_type:"order",entity_id:order.id,after_data:{refund_reference:refundReference,amount:order.total_amount,refund_request_id:refundRequestId||null}});
   redirect("/admin/finance?refund_requested=1");
  }catch(error){if(error instanceof Error&&error.message==="NEXT_REDIRECT")throw error;await admin.from("refunds").update({status:"failed",reason:"Unable to reach Paystack"}).eq("id",refund.id);redirect("/admin/finance?refund_error=provider");}
+}
+
+export async function rejectRefundRequestAction(formData:FormData){
+ const requestId=String(formData.get("requestId")||"");const note=String(formData.get("adminNote")||"").trim().slice(0,1000);
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
+ const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profile?.role!=="admin")redirect("/account");
+ const admin=createAdminClient();const {data:request}=await admin.from("refund_requests").select("id,status").eq("id",requestId).maybeSingle();
+ if(!request||request.status!=="pending")redirect("/admin/finance");
+ const {error}=await admin.from("refund_requests").update({status:"rejected",admin_note:note||"Refund request declined",updated_at:new Date().toISOString()}).eq("id",requestId);
+ if(error)redirect("/admin/finance?refund_error=request");
+ await supabase.from("audit_logs").insert({actor_id:user.id,action:"customer_refund_request_rejected",entity_type:"refund_request",entity_id:requestId,after_data:{admin_note:note}});
+ redirect("/admin/finance?refund_request_updated=1");
 }
