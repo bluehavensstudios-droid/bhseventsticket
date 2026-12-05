@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 import { redirect,notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createPromoCodeAction,deactivatePromoCodeAction } from "./actions";
