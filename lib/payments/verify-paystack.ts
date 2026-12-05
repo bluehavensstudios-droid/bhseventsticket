@@ -24,11 +24,11 @@ function decryptEmailPayload(row:OutboxRow,key:Buffer):TicketEmailPayload{
  decipher.setAuthTag(Buffer.from(row.payload_tag,"base64"));
  return JSON.parse(Buffer.concat([decipher.update(Buffer.from(row.payload_ciphertext,"base64")),decipher.final()]).toString("utf8")) as TicketEmailPayload;
 }
-async function deliverTicketEmail(payload:TicketEmailPayload,apiKey:string,from:string){
+async function deliverTicketEmail(payload:TicketEmailPayload,apiKey:string,from:string,idempotencyKey?:string){
  const site=process.env.NEXT_PUBLIC_SITE_URL||"https://example.invalid";
  const ticketLinks=payload.tickets.map(ticket=>`<li style="margin:12px 0"><strong>${escapeHtml(ticket.public_id)}</strong><br/><a href="${site}/tickets/${encodeURIComponent(ticket.public_id)}?token=${encodeURIComponent(ticket.token)}">View your digital ticket and QR code</a></li>`).join("");
  const html=`<div style="background:#0b0910;color:#f7f3ff;padding:36px 20px;font-family:Arial,sans-serif"><div style="max-width:580px;margin:auto;background:#17121f;border:1px solid #49365e;border-radius:12px;padding:30px"><p style="color:#b795ff;letter-spacing:3px;font-size:11px">BHSEVENTSTICKET</p><h1 style="font-size:30px;margin:12px 0">Your ticket is confirmed.</h1><p style="color:#c7bdcf">Hi ${escapeHtml(payload.name)}, your payment has been verified and your tickets are ready.</p><h2>${escapeHtml(payload.eventTitle)}</h2><p style="color:#c7bdcf">${escapeHtml(payload.eventDate)} · ${escapeHtml(payload.venue)}</p><p>Order reference: <strong>${escapeHtml(payload.orderNumber)}</strong></p><h3>Your digital tickets</h3><ul>${ticketLinks}</ul><p style="color:#9f95aa;font-size:12px">Keep your ticket QR code private. Each ticket can only be checked in once.</p></div></div>`;
- const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from,to:[payload.email],subject:"Your ticket is confirmed — "+payload.eventTitle,html}),cache:"no-store"});
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json",...(idempotencyKey?{"Idempotency-Key":idempotencyKey}:{})},body:JSON.stringify({from,to:[payload.email]},subject:"Your ticket is confirmed — "+payload.eventTitle,html}),cache:"no-store"});
  const result=await response.json();if(!response.ok)throw new Error(String(result.message||"Ticket email delivery failed").slice(0,500));
  return String(result.id||"");
 }
@@ -48,7 +48,7 @@ async function sendTicketEmail(input:TicketEmailPayload,orderId:string){
  if(insertError||!row){await logEmail(admin,input,"failed",null,"Unable to queue encrypted ticket email",configured?1:0);throw new Error("Unable to queue ticket email");}
  if(!configured){await logEmail(admin,input,"queued_missing_configuration",null,null,0);return;}
  try{
-  const id=await deliverTicketEmail(input,apiKey!,from!);
+  const id=await deliverTicketEmail(input,apiKey!,from!,row.id);
   await admin.from("email_outbox").update({status:"sent",provider_id:id,sent_at:new Date().toISOString(),last_error:null}).eq("id",row.id);
   await logEmail(admin,input,"sent",id,null,1);
  }catch(error){
@@ -69,7 +69,7 @@ export async function retryTicketEmailOutbox(){
   let payload:TicketEmailPayload|null=null;
   try{
    payload=decryptEmailPayload(item,key);
-   const providerId=await deliverTicketEmail(payload,apiKey,from);
+   const providerId=await deliverTicketEmail(payload,apiKey,from,item.id);
    await admin.from("email_outbox").update({status:"sent",provider_id:providerId,sent_at:new Date().toISOString(),last_error:null}).eq("id",item.id);
    await logEmail(admin,payload,"sent",providerId,null,item.attempt_count);
   }catch(error){
