@@ -80,3 +80,15 @@ Create a Supabase project and configure its project URL and anon key. Enable Goo
 - [ ] Organiser onboarding and event editor.
 - [ ] Paystack payments, ticket issuance, email and check-in.
 - [ ] Admin operations, tests and deployment verification.
+
+
+## Additional implementation notes
+
+- Supabase migrations 0001–0012 are the authoritative schema. The older db/schema.sql file is deprecated and must not be applied.
+- Organisers can create draft events with multiple ticket tiers. Drafts are submitted for moderation; only an administrator can publish them.
+- Checkout creates a 15-minute atomic inventory reservation and calculates commissions using the active database rule. No commission rate is hardcoded; the administrator must configure a default rate before platform commission is collected.
+- Free ticket orders are fulfilled without Paystack. Paid orders are completed only after Paystack's server-side verify endpoint confirms reference, status, currency and amount.
+- Paystack webhook signatures are checked with HMAC SHA-512. Ticket QR tokens are random bearer secrets; only SHA-256 hashes are stored.
+- A scheduled server-side call to expire_stale_checkout_orders() is still required. Configure it with Supabase Cron or a trusted scheduler at roughly one-minute intervals.
+- Email delivery requires a Resend API key and verified sender. Failed delivery is logged; operational retry tooling remains to be built.
+- Event banner uploads, organiser payout recipient onboarding, refund processing, exports, and full admin financial operations remain incomplete.
