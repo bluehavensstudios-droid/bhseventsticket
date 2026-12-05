@@ -20,7 +20,7 @@ export default async function Page() {
   let eventCount = 0;
   try {
     const supabase = await createClient();
-    const { data } = await supabase
+    const { data, count } = await supabase
       .from("events")
       .select("id,slug,title,starts_at,venue_name,city,banner_url,event_categories(name),ticket_types(unit_amount,currency,is_visible)", { count: "exact" })
       .eq("status", "published")
