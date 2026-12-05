@@ -43,6 +43,7 @@ export async function POST(request:Request){
   if(!refund)return NextResponse.json({received:true});
   if(event.event==="refund.processed"){
    await admin.rpc("complete_order_refund",{target_transaction_reference:transactionReference,target_refund_reference:event.data.refund_reference||null});
+    await admin.from("refund_requests").update({status:"completed",updated_at:new Date().toISOString()}).eq("refund_id",refund.id).in("status",["pending","approved"]);
   }else if(event.event==="refund.failed"){
    await admin.from("refunds").update({status:"failed",provider_reference:event.data.refund_reference||refund.provider_reference,processed_at:new Date().toISOString(),reason:"Paystack reported that the refund failed"}).eq("id",refund.id);
    await admin.from("refund_requests").update({status:"failed",admin_note:"The payment provider reported that this refund could not be completed. You may submit a new request or contact support.",updated_at:new Date().toISOString()}).eq("refund_id",refund.id).in("status",["pending","approved"]);
