@@ -8,7 +8,7 @@ function csv(value:unknown){
 export async function GET(_request:Request,{params}:{params:Promise<{eventId:string}>}){
  const {eventId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
- const {data:event}=await supabase.from("events").select("id,title").eq("id",eventId).maybeSingle();if(!event)return NextResponse.json({error:"Event not found."},{status:404});
+ const {data:event}=await supabase.from("events").select("id,title,organizers!inner(owner_id)").eq("id",eventId).maybeSingle();const organizer=Array.isArray(event?.organizers)?event.organizers[0]:event?.organizers;if(!event||organizer?.owner_id!==user.id)return NextResponse.json({error:"Event not found."},{status:404});
  const {data:tickets,error}=await supabase.from("tickets").select("public_id,attendee_name,attendee_email,status,issued_at,ticket_types(name),orders(order_number)").eq("event_id",eventId).order("issued_at",{ascending:false}).limit(10000);
  if(error)return NextResponse.json({error:"Unable to export attendee records."},{status:500});
  const lines=[["Ticket ID","Attendee name","Attendee email","Ticket type","Status","Order number","Issued at"].map(csv).join(",")];
