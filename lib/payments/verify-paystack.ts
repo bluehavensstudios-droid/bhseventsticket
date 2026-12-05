@@ -1,6 +1,7 @@
 import "server-only";
 import { createCipheriv,createDecipheriv,randomBytes } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { storeIssuedTicketTokens } from "@/lib/tickets/token-vault";
 
 type PaystackVerifyResponse={status:boolean;message?:string;data?:{status:string;reference:string;amount:number;currency:string;id:number;fees?:number;gateway_response?:string}};
 type IssuedTicket={public_id:string;token:string};
@@ -112,6 +113,7 @@ export async function verifyAndCompletePaystackPayment(reference:string){
  if(Number.isSafeInteger(verified.data.fees)&&Number(verified.data.fees)>=0){await admin.rpc("record_gateway_fee",{target_reference:reference,gateway_fee_amount:verified.data.fees});}
  if(completion?.status==="already_processed")return {status:"already_processed",orderId:order.id};
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
+ await storeIssuedTicketTokens(tickets);
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
  if(order.buyer_id){await admin.from("notifications").insert({user_id:order.buyer_id,type:"ticket_purchase",title:"Your tickets are ready",body:"Your payment was verified and your digital tickets have been issued.",action_url:"/tickets"});}
  if(tickets.length){
@@ -141,6 +143,7 @@ export async function completeFreeOrder(reference:string){
  if(completionError)throw new Error(completionError.message);
  await admin.rpc("assign_ticket_designs",{target_order_id:order.id});
  const tickets=(completion?.tickets||[]) as IssuedTicket[];
+ await storeIssuedTicketTokens(tickets);
  const {data:event}=await admin.from("events").select("title,starts_at,venue_name,address,city,country").eq("id",order.event_id).maybeSingle();
  if(order.buyer_id){await admin.from("notifications").insert({user_id:order.buyer_id,type:"ticket_purchase",title:"Your free tickets are ready",body:"Your free digital tickets have been issued.",action_url:"/tickets"});}
  if(tickets.length){try{await sendTicketEmail({email:order.buyer_email,name:order.buyer_name,orderNumber:order.order_number,eventTitle:event?.title||"Your event",eventDate:event?.starts_at?new Date(event.starts_at).toLocaleString("en-NG",{dateStyle:"full",timeStyle:"short",timeZone:"Africa/Lagos"}):"See event details",venue:[event?.venue_name,event?.address,event?.city,event?.country].filter(Boolean).join(", ")||"See event details",tickets},order.id);}catch{/* Email delivery failure is recorded; the free tickets remain issued. */}}
