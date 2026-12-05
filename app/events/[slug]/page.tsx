@@ -61,7 +61,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <p>Choose your ticket and get ready for an unforgettable experience.</p>
             <a className="event-primary-cta" href="#tickets">Explore tickets <ArrowUpRight size={16}/></a>
             <div className="event-trust"><ShieldCheck size={15}/> Secure checkout when payments are enabled</div>
-            <button className="event-share" type="button" onClick={() => { if (navigator.share) void navigator.share({ title: event.title, url: window.location.href }); else void navigator.clipboard?.writeText(window.location.href); }}><Share2 size={15}/> Share event</button>
+            <a className="event-share" href={`https://wa.me/?text=${encodeURIComponent(`${event.title} — ${event.dateLabel}. Find event details here: ${process.env.NEXT_PUBLIC_SITE_URL ?? "https://sonora.events"}/events/${event.slug}`)}`} target="_blank" rel="noreferrer"><Share2 size={15}/> Share event on WhatsApp</a>
           </div>
         </aside>
         <TicketSelector event={event}/>
