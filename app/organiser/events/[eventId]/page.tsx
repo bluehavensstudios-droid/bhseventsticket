@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
 import { redirect,notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { submitEventForReviewAction } from "./actions";
+export const dynamic = "force-dynamic";
 export default async function ManageEventPage({params,searchParams}:{params:Promise<{eventId:string}>;searchParams:Promise<{error?:string;submitted?:string}>}){
  const [{eventId},query]=await Promise.all([params,searchParams]);const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
