@@ -39,7 +39,7 @@ export async function createEventAction(formData:FormData){
   title:formData.get("title"),summary:formData.get("summary")||undefined,description:formData.get("description"),
   categoryId:formData.get("categoryId")||undefined,format:formData.get("format"),startsAt:formData.get("startsAt"),
   endsAt:formData.get("endsAt"),venueName:formData.get("venueName")||undefined,address:formData.get("address")||undefined,
-  city:formData.get("city")||undefined,country:formData.get("country"),onlineUrl:formData.get("onlineUrl")||"",
+  city:formData.get("city")||undefined,country:formData.get("country")||"Nigeria",onlineUrl:formData.get("onlineUrl")||"",
   contactEmail:formData.get("contactEmail")||"",
  });
  if(!parsed.success)redirect("/organiser/events/new?error=event");
