@@ -44,11 +44,11 @@ export async function POST(request:Request){
   if(event.event==="refund.processed"){
    await admin.rpc("complete_order_refund",{target_transaction_reference:transactionReference,target_refund_reference:event.data.refund_reference||null});
   }else if(event.event==="refund.failed"){
-   await admin.from("refunds").update({status:"failed",provider_reference:event.data.refund_reference||null,processed_at:new Date().toISOString(),reason:"Paystack reported that the refund failed"}).eq("id",refund.id);
+   await admin.from("refunds").update({status:"failed",provider_reference:event.data.refund_reference||refund.provider_reference,processed_at:new Date().toISOString(),reason:"Paystack reported that the refund failed"}).eq("id",refund.id);
   }else if(event.event==="refund.needs-attention"){
-   await admin.from("refunds").update({status:"needs_attention",provider_reference:event.data.refund_reference||null,reason:"Paystack requires customer bank details to continue this refund"}).eq("id",refund.id);
+   await admin.from("refunds").update({status:"needs_attention",provider_reference:event.data.refund_reference||refund.provider_reference,reason:"Paystack requires customer bank details to continue this refund"}).eq("id",refund.id);
   }else{
-   await admin.from("refunds").update({status:"processing",provider_reference:event.data.refund_reference||null}).eq("id",refund.id);
+   await admin.from("refunds").update({status:"processing",provider_reference:event.data.refund_reference||refund.provider_reference}).eq("id",refund.id);
   }
   return NextResponse.json({received:true});
  }
