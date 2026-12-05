@@ -121,6 +121,7 @@ If your hosting plan does not support the configured cron frequency, schedule th
 | `/organiser` | Organiser dashboard |
 | `/organiser/events/new` | Create event drafts |
 | `/organiser/payouts` | Bank setup and payout requests |
+| `/organiser/analytics` | 30-day sales and event performance |
 | `/admin` | Platform administration |
 | `/admin/audit` | Administrative audit trail |
 | `/admin/email` | Ticket email delivery and retry monitor |
