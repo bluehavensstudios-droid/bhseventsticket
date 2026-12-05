@@ -1,4 +1,6 @@
 import { createHash } from "crypto";
+
+export const dynamic = "force-dynamic";
 import QRCode from "qrcode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
