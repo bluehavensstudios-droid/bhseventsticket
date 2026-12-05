@@ -10,7 +10,7 @@ const categories = ["All events", "Live music", "Festivals", "Conferences", "Art
 
 type EventCardData = { id: string; slug: string; category: string; date: string; title: string; venue: string; price: string; image: string };
 
-export default function Home({ events }: { events: EventCardData[] }) {
+export default function Home({ events, eventCount }: { events: EventCardData[]; eventCount: number }) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All events");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,7 +55,7 @@ export default function Home({ events }: { events: EventCardData[] }) {
             <div className="ticket-perforation"><span/><span/><span/><span/><span/><span/><span/><span/></div>
             <div className="ticket-bottom"><span>YOUR MOMENT AWAITS</span><span className="ticket-code">SN—02841</span></div>
           </div>
-          <div className="floating-stat"><div className="stat-avatars"><img src="https://i.pravatar.cc/60?img=11" alt=""/><img src="https://i.pravatar.cc/60?img=23" alt=""/><img src="https://i.pravatar.cc/60?img=44" alt=""/><span>+</span></div><strong>120K<span>+</span></strong><small>Moments made together</small></div>
+          <div className="floating-stat"><div className="stat-avatars"><Ticket size={17}/></div><strong>{eventCount.toLocaleString("en-NG")}</strong><small>Upcoming events</small></div>
           <div className="visual-caption"><span>01 / 03</span><span>MAKE TONIGHT A STORY</span><ArrowDownRight size={16}/></div>
         </div>
         <div className="hero-side-note">GOOD MUSIC. GOOD PEOPLE. NO ORDINARY NIGHTS.</div>
