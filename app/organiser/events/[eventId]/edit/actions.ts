@@ -77,3 +77,11 @@ export async function hideTicketTypeAction(formData:FormData){
  await supabase.from("ticket_types").update({is_visible:false}).eq("id",ticketId).eq("event_id",eventId);
  redirect("/organiser/events/"+eventId+"/edit?saved=1");
 }
+
+export async function showTicketTypeAction(formData:FormData){
+ const eventId=String(formData.get("eventId")||""),ticketId=String(formData.get("ticketId")||"");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/auth/sign-in");
+ const editable=await getEditableEvent(eventId,user.id);if(!editable)redirect("/organiser/events/"+eventId);
+ await supabase.from("ticket_types").update({is_visible:true}).eq("id",ticketId).eq("event_id",eventId);
+ redirect("/organiser/events/"+eventId+"/edit?saved=1");
+}
